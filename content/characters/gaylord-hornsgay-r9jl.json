@@ -47,7 +47,7 @@
       "persuasion"
     ],
     "species:size": "Medium",
-    "species:versatile": "savage-attacker",
+    "species:versatile": "tough",
     "background:abilities": {
       "cha": 2
     },
@@ -283,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T17:27:53.573Z",
+  "updated": "2026-12-04T17:30:11.987Z",
   "levelOrder": [
     "paladin",
     "paladin"
