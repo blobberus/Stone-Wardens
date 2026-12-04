@@ -146,7 +146,7 @@
   "conditions": [],
   "exhaustion": 0,
   "heroicInspiration": false,
-  "xp": 80,
+  "xp": 530,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -212,12 +212,17 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T05:29:24.853Z",
+  "updated": "2026-12-04T05:32:13.943Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
       "delta": 80,
       "total": 80
+    },
+    {
+      "at": "2026-12-04T05:32:13.938Z",
+      "delta": 450,
+      "total": 530
     }
   ]
 }
