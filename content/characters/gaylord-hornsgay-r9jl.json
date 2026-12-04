@@ -35,9 +35,6 @@
     "cha": 14
   },
   "choices": {
-    "class-skills@paladin:1": [
-      "intimidation"
-    ],
     "paladin-weapon-mastery@paladin:1": [
       "glaive",
       "longsword"
@@ -61,9 +58,7 @@
     ],
     "paladin-fighting-style@paladin:2": "defense"
   },
-  "skills": [
-    "intimidation"
-  ],
+  "skills": [],
   "extraProficiencies": {
     "skills": [],
     "expertise": [],
@@ -281,7 +276,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:21:01.507Z",
+  "updated": "2026-12-04T19:21:28.811Z",
   "levelOrder": [
     "paladin",
     "paladin"
