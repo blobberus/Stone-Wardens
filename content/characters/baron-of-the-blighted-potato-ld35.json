@@ -139,17 +139,6 @@
       "attuned": false,
       "notes": "",
       "custom": null,
-      "uid": "neflia",
-      "kind": "gear",
-      "ref": "bear-hide-rd8e",
-      "name": "Bear hide"
-    },
-    {
-      "qty": 1,
-      "equipped": false,
-      "attuned": false,
-      "notes": "",
-      "custom": null,
       "uid": "7to9bb",
       "kind": "weapon",
       "ref": "4-bear-incisors-dax6",
@@ -261,7 +250,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T02:23:52.133Z",
+  "updated": "2026-12-04T02:48:27.914Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
