@@ -91,37 +91,37 @@
   "pactUsed": 0,
   "inventory": [
     {
+      "qty": 1,
+      "equipped": true,
+      "attuned": false,
+      "notes": "",
+      "custom": null,
       "uid": "0k36su",
       "kind": "armor",
       "ref": "chain-shirt",
-      "name": "Chain Shirt",
+      "name": "Chain Shirt"
+    },
+    {
       "qty": 1,
       "equipped": true,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "lo6wq1",
       "kind": "weapon",
       "ref": "greatsword",
-      "name": "Greatsword",
+      "name": "Greatsword"
+    },
+    {
       "qty": 1,
       "equipped": true,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "ngeahq",
       "kind": "weapon",
       "ref": "dagger",
-      "name": "Dagger",
-      "qty": 1,
-      "equipped": true,
-      "attuned": false,
-      "notes": "",
-      "custom": null
+      "name": "Dagger"
     }
   ],
   "currency": {
@@ -132,7 +132,7 @@
     "pp": 0
   },
   "hp": {
-    "current": 12,
+    "current": 7,
     "temp": 0
   },
   "hitDiceUsed": {},
@@ -210,7 +210,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T04:18:31.456Z",
+  "updated": "2026-12-04T04:31:28.842Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
