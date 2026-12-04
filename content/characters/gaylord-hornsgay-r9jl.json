@@ -36,7 +36,6 @@
   },
   "choices": {
     "class-skills@paladin:1": [
-      "persuasion",
       "intimidation"
     ],
     "paladin-weapon-mastery@paladin:1": [
@@ -63,7 +62,6 @@
     "paladin-fighting-style@paladin:2": "defense"
   },
   "skills": [
-    "persuasion",
     "intimidation"
   ],
   "extraProficiencies": {
@@ -283,7 +281,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:19:43.982Z",
+  "updated": "2026-12-04T19:21:01.507Z",
   "levelOrder": [
     "paladin",
     "paladin"
