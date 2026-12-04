@@ -88,6 +88,12 @@
       "class": "paladin",
       "prepared": true,
       "always": false
+    },
+    {
+      "id": "cure-wounds",
+      "class": "paladin",
+      "prepared": true,
+      "always": false
     }
   ],
   "slotsUsed": [
@@ -277,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T17:16:03.306Z",
+  "updated": "2026-12-04T17:21:00.090Z",
   "levelOrder": [
     "paladin",
     "paladin"
