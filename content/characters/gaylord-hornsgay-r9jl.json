@@ -24,14 +24,14 @@
       ]
     }
   ],
-  "abilityMethod": "standard",
+  "abilityMethod": "roll",
   "baseAbilities": {
-    "str": 15,
-    "dex": 10,
-    "con": 8,
-    "int": 12,
+    "str": 17,
+    "dex": 13,
+    "con": 13,
+    "int": 9,
     "wis": 13,
-    "cha": 14
+    "cha": 15
   },
   "choices": {
     "class-skills@paladin:1": [
@@ -179,15 +179,15 @@
       "name": "Flask"
     },
     {
-      "uid": "g59o78",
-      "kind": "weapon",
-      "ref": "longbow",
-      "name": "Longbow",
       "qty": 1,
       "equipped": true,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "g59o78",
+      "kind": "weapon",
+      "ref": "longbow",
+      "name": "Longbow"
     }
   ],
   "currency": {
@@ -275,7 +275,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T05:32:09.949Z",
+  "updated": "2026-12-04T09:50:52.552Z",
   "levelOrder": [
     "paladin"
   ],
