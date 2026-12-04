@@ -102,10 +102,21 @@
   "pactUsed": 0,
   "inventory": [
     {
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null,
       "uid": "os3q85",
       "kind": "armor",
       "ref": "chain-shirt",
-      "name": "Chain Shirt",
+      "name": "Chain Shirt"
+    },
+    {
+      "uid": "tez3d6",
+      "kind": "weapon",
+      "ref": "longsword",
+      "name": "Longsword",
       "qty": 1,
       "equipped": false,
       "attuned": false,
@@ -196,7 +207,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:38:53.159Z",
+  "updated": "2026-12-04T03:40:35.085Z",
   "levelOrder": [
     "paladin"
   ],
