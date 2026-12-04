@@ -186,7 +186,7 @@
     "pp": 0
   },
   "hp": {
-    "current": 0,
+    "current": 1,
     "temp": 0
   },
   "hitDiceUsed": {},
@@ -196,7 +196,7 @@
   },
   "resourcesUsed": {},
   "conditions": [],
-  "exhaustion": 0,
+  "exhaustion": 1,
   "heroicInspiration": false,
   "xp": 80,
   "abilities": [],
@@ -261,7 +261,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T02:23:36.019Z",
+  "updated": "2026-12-04T02:23:52.133Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
