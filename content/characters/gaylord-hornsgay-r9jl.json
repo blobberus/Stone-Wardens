@@ -35,8 +35,8 @@
   },
   "choices": {
     "class-skills@paladin:1": [
-      "intimidation",
-      "persuasion"
+      "persuasion",
+      "intimidation"
     ],
     "paladin-weapon-mastery@paladin:1": [
       "glaive",
@@ -61,8 +61,8 @@
     ]
   },
   "skills": [
-    "intimidation",
-    "persuasion"
+    "persuasion",
+    "intimidation"
   ],
   "extraProficiencies": {
     "skills": [],
@@ -113,70 +113,70 @@
       "name": "Chain Shirt"
     },
     {
+      "qty": 1,
+      "equipped": true,
+      "attuned": false,
+      "notes": "",
+      "custom": null,
       "uid": "tez3d6",
       "kind": "weapon",
       "ref": "longsword",
-      "name": "Longsword",
+      "name": "Longsword"
+    },
+    {
       "qty": 1,
       "equipped": true,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "icr4wi",
       "kind": "weapon",
       "ref": "dagger",
-      "name": "Dagger",
+      "name": "Dagger"
+    },
+    {
       "qty": 1,
       "equipped": true,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "jjhlux",
       "kind": "weapon",
       "ref": "dagger",
-      "name": "Dagger",
-      "qty": 1,
-      "equipped": true,
-      "attuned": false,
-      "notes": "",
-      "custom": null
+      "name": "Dagger"
     },
     {
-      "uid": "pkyjdm",
-      "kind": "gear",
-      "ref": "grappling-hook",
-      "name": "Grappling Hook",
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "pkyjdm",
+      "kind": "gear",
+      "ref": "grappling-hook",
+      "name": "Grappling Hook"
     },
     {
-      "uid": "x2vvog",
-      "kind": "gear",
-      "ref": "rations",
-      "name": "Rations",
       "qty": 5,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "x2vvog",
+      "kind": "gear",
+      "ref": "rations",
+      "name": "Rations"
     },
     {
-      "uid": "52m0mi",
-      "kind": "gear",
-      "ref": "flask",
-      "name": "Flask",
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "52m0mi",
+      "kind": "gear",
+      "ref": "flask",
+      "name": "Flask"
     }
   ],
   "currency": {
@@ -262,7 +262,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T04:21:56.043Z",
+  "updated": "2026-12-04T04:22:22.487Z",
   "levelOrder": [
     "paladin"
   ],
