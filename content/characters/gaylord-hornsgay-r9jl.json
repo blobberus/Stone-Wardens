@@ -161,7 +161,7 @@
       "kind": "gear",
       "ref": "rations",
       "name": "Rations",
-      "qty": 10,
+      "qty": 5,
       "equipped": false,
       "attuned": false,
       "notes": "",
@@ -172,7 +172,7 @@
     "cp": 0,
     "sp": 0,
     "ep": 0,
-    "gp": 3,
+    "gp": 2,
     "pp": 0
   },
   "hp": {
@@ -251,7 +251,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:44:47.954Z",
+  "updated": "2026-12-04T03:44:56.141Z",
   "levelOrder": [
     "paladin"
   ],
