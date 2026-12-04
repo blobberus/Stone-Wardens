@@ -100,7 +100,19 @@
     0
   ],
   "pactUsed": 0,
-  "inventory": [],
+  "inventory": [
+    {
+      "uid": "os3q85",
+      "kind": "armor",
+      "ref": "chain-shirt",
+      "name": "Chain Shirt",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
+    }
+  ],
   "currency": {
     "cp": 0,
     "sp": 0,
@@ -184,7 +196,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:36:48.317Z",
+  "updated": "2026-12-04T03:38:41.270Z",
   "levelOrder": [
     "paladin"
   ],
