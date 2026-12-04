@@ -107,7 +107,7 @@
       "ref": "greatsword",
       "name": "Greatsword",
       "qty": 1,
-      "equipped": false,
+      "equipped": true,
       "attuned": false,
       "notes": "",
       "custom": null
@@ -196,7 +196,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T03:40:42.589Z",
+  "updated": "2026-12-04T03:40:45.407Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
