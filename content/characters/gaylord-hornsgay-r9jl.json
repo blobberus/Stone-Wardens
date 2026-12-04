@@ -17,21 +17,22 @@
   "classes": [
     {
       "id": "paladin",
-      "level": 1,
+      "level": 2,
       "subclass": null,
       "hp": [
-        10
+        10,
+        9
       ]
     }
   ],
-  "abilityMethod": "roll",
+  "abilityMethod": "standard",
   "baseAbilities": {
-    "str": 17,
-    "dex": 13,
-    "con": 13,
-    "int": 9,
+    "str": 15,
+    "dex": 10,
+    "con": 8,
+    "int": 12,
     "wis": 13,
-    "cha": 15
+    "cha": 14
   },
   "choices": {
     "class-skills@paladin:1": [
@@ -58,7 +59,8 @@
       "perception",
       "performance",
       "stealth"
-    ]
+    ],
+    "paladin-fighting-style@paladin:2": "defense"
   },
   "skills": [
     "persuasion",
@@ -198,7 +200,7 @@
     "pp": 0
   },
   "hp": {
-    "current": 7,
+    "current": 15,
     "temp": 0
   },
   "hitDiceUsed": {},
@@ -275,8 +277,9 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T09:50:52.552Z",
+  "updated": "2026-12-04T17:15:24.901Z",
   "levelOrder": [
+    "paladin",
     "paladin"
   ],
   "xpLog": [
