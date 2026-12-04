@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/journal/regions/southern-caspana-2.md",
+      "title": "Southern Caspana",
+      "label": "Journal note",
+      "href": "#/journal/regions/southern-caspana-2",
+      "at": "2026-12-04T03:16:31.007Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/journal/figures-people/peither-thimble.md",
       "title": "Peither Thimble",
       "label": "Journal note",
