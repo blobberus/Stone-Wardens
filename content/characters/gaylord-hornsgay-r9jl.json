@@ -56,9 +56,14 @@
       "performance",
       "stealth"
     ],
-    "paladin-fighting-style@paladin:2": "defense"
+    "paladin-fighting-style@paladin:2": "defense",
+    "class-skills@paladin:1": [
+      "intimidation"
+    ]
   },
-  "skills": [],
+  "skills": [
+    "intimidation"
+  ],
   "extraProficiencies": {
     "skills": [],
     "expertise": [],
@@ -276,7 +281,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:21:28.811Z",
+  "updated": "2026-12-04T19:21:39.847Z",
   "levelOrder": [
     "paladin",
     "paladin"
