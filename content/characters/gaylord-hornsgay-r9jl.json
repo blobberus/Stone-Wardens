@@ -212,7 +212,7 @@
   "conditions": [],
   "exhaustion": 0,
   "heroicInspiration": true,
-  "xp": 80,
+  "xp": 530,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -275,7 +275,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T05:31:59.388Z",
+  "updated": "2026-12-04T05:32:09.949Z",
   "levelOrder": [
     "paladin"
   ],
@@ -285,6 +285,12 @@
       "delta": 80,
       "total": 80,
       "note": "gay stuff"
+    },
+    {
+      "at": "2026-12-04T05:32:09.948Z",
+      "delta": 450,
+      "total": 530,
+      "note": "owlbear"
     }
   ]
 }
