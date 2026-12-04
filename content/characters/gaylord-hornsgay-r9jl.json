@@ -187,7 +187,7 @@
     "pp": 0
   },
   "hp": {
-    "current": 9,
+    "current": 7,
     "temp": 0
   },
   "hitDiceUsed": {},
@@ -262,7 +262,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T04:02:42.248Z",
+  "updated": "2026-12-04T04:21:56.043Z",
   "levelOrder": [
     "paladin"
   ],
