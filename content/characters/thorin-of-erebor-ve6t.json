@@ -118,7 +118,7 @@
       "ref": "dagger",
       "name": "Dagger",
       "qty": 1,
-      "equipped": false,
+      "equipped": true,
       "attuned": false,
       "notes": "",
       "custom": null
@@ -207,7 +207,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T03:42:28.922Z",
+  "updated": "2026-12-04T03:42:33.340Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
