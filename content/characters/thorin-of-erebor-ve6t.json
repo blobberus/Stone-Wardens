@@ -18,10 +18,11 @@
   "classes": [
     {
       "id": "fighter",
-      "level": 1,
+      "level": 2,
       "subclass": null,
       "hp": [
-        10
+        10,
+        6
       ]
     }
   ],
@@ -132,7 +133,7 @@
     "pp": 0
   },
   "hp": {
-    "current": 0,
+    "current": 8,
     "temp": 0
   },
   "hitDiceUsed": {},
@@ -212,7 +213,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T05:32:13.943Z",
+  "updated": "2026-12-04T05:32:17.503Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
@@ -224,5 +225,8 @@
       "delta": 450,
       "total": 530
     }
+  ],
+  "levelOrder": [
+    "fighter"
   ]
 }
