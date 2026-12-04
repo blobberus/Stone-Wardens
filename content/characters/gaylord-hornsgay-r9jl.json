@@ -144,6 +144,17 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "pkyjdm",
+      "kind": "gear",
+      "ref": "grappling-hook",
+      "name": "Grappling Hook",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -229,7 +240,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:42:49.601Z",
+  "updated": "2026-12-04T03:43:59.349Z",
   "levelOrder": [
     "paladin"
   ],
