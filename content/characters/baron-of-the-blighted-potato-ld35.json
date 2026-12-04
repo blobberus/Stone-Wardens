@@ -176,6 +176,17 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "la88r0",
+      "kind": "weapon",
+      "ref": "shortsword",
+      "name": "Shortsword",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -261,7 +272,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T03:41:37.078Z",
+  "updated": "2026-12-04T03:41:56.560Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
