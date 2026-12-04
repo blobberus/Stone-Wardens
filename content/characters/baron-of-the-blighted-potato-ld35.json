@@ -213,7 +213,7 @@
   },
   "hitDiceUsed": {},
   "deathSaves": {
-    "success": 0,
+    "success": 1,
     "fail": 0
   },
   "resourcesUsed": {
@@ -285,7 +285,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T04:41:19.125Z",
+  "updated": "2026-12-04T04:47:24.371Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
