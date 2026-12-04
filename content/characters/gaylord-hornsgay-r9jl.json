@@ -133,13 +133,24 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "jjhlux",
+      "kind": "weapon",
+      "ref": "dagger",
+      "name": "Dagger",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
     "cp": 0,
     "sp": 0,
     "ep": 0,
-    "gp": 11,
+    "gp": 7,
     "pp": 0
   },
   "hp": {
@@ -218,7 +229,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:42:07.793Z",
+  "updated": "2026-12-04T03:42:21.667Z",
   "levelOrder": [
     "paladin"
   ],
