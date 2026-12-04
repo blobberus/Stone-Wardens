@@ -58,11 +58,13 @@
     ],
     "paladin-fighting-style@paladin:2": "defense",
     "class-skills@paladin:1": [
-      "intimidation"
+      "intimidation",
+      "athletics"
     ]
   },
   "skills": [
-    "intimidation"
+    "intimidation",
+    "athletics"
   ],
   "extraProficiencies": {
     "skills": [],
@@ -281,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:21:39.847Z",
+  "updated": "2026-12-04T19:22:08.199Z",
   "levelOrder": [
     "paladin",
     "paladin"
