@@ -134,48 +134,48 @@
   "pactUsed": 0,
   "inventory": [
     {
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null,
       "uid": "neflia",
       "kind": "gear",
       "ref": "bear-hide-rd8e",
-      "name": "Bear hide",
+      "name": "Bear hide"
+    },
+    {
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "7to9bb",
       "kind": "weapon",
       "ref": "4-bear-incisors-dax6",
-      "name": "4 Bear Incisors",
+      "name": "4 Bear Incisors"
+    },
+    {
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "ftp2wz",
       "kind": "weapon",
       "ref": "bear-claws-m2ao",
-      "name": "Bear Claws",
+      "name": "Bear Claws"
+    },
+    {
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
-    },
-    {
+      "custom": null,
       "uid": "yxfgx5",
       "kind": "gear",
       "ref": "bear-meat-samv",
-      "name": "Bear Meat",
-      "qty": 1,
-      "equipped": false,
-      "attuned": false,
-      "notes": "",
-      "custom": null
+      "name": "Bear Meat"
     }
   ],
   "currency": {
@@ -192,7 +192,7 @@
   "hitDiceUsed": {},
   "deathSaves": {
     "success": 0,
-    "fail": 2
+    "fail": 0
   },
   "resourcesUsed": {},
   "conditions": [],
@@ -261,7 +261,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-11-13T04:47:21.124Z",
+  "updated": "2026-12-04T02:23:36.019Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
