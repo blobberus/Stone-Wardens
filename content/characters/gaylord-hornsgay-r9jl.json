@@ -56,7 +56,6 @@
       "performance",
       "stealth"
     ],
-    "paladin-fighting-style@paladin:2": "defense",
     "class-skills@paladin:1": [
       "athletics",
       "intimidation"
@@ -283,7 +282,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:22:34.382Z",
+  "updated": "2026-12-04T19:24:37.336Z",
   "levelOrder": [
     "paladin",
     "paladin"
