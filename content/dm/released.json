@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/journal/figures-people/harbin-wester.md",
+      "title": "Harbin Wester",
+      "label": "Journal note",
+      "href": "#/journal/figures-people/harbin-wester",
+      "at": "2026-12-04T02:56:34.679Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/quests/an-unusual-calling-n4i5.json",
       "title": "An Unusual Calling...",
       "label": "Quest",
