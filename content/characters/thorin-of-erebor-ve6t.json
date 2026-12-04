@@ -89,7 +89,19 @@
     0
   ],
   "pactUsed": 0,
-  "inventory": [],
+  "inventory": [
+    {
+      "uid": "0k36su",
+      "kind": "armor",
+      "ref": "chain-shirt",
+      "name": "Chain Shirt",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
+    }
+  ],
   "currency": {
     "cp": 0,
     "sp": 0,
@@ -173,7 +185,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-04T03:34:47.239Z",
+  "updated": "2026-12-04T03:39:12.807Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
