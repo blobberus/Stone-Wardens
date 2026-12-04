@@ -166,6 +166,17 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "52m0mi",
+      "kind": "gear",
+      "ref": "flask",
+      "name": "Flask",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -251,7 +262,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:44:56.141Z",
+  "updated": "2026-12-04T03:45:10.793Z",
   "levelOrder": [
     "paladin"
   ],
