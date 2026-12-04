@@ -187,6 +187,17 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "bcn1ht",
+      "kind": "weapon",
+      "ref": "shortbow",
+      "name": "Shortbow",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -272,7 +283,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T03:42:54.796Z",
+  "updated": "2026-12-04T03:43:14.914Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
