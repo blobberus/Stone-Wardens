@@ -219,7 +219,7 @@
   },
   "conditions": [],
   "exhaustion": 0,
-  "heroicInspiration": true,
+  "heroicInspiration": false,
   "xp": 530,
   "abilities": [],
   "favorites": {
@@ -283,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T17:21:00.090Z",
+  "updated": "2026-12-04T17:26:04.055Z",
   "levelOrder": [
     "paladin",
     "paladin"
