@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/journal/figures-people/peither-thimble.md",
+      "title": "Peither Thimble",
+      "label": "Journal note",
+      "href": "#/journal/figures-people/peither-thimble",
+      "at": "2026-12-04T03:06:49.372Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/journal/figures-people/harbin-wester.md",
       "title": "Harbin Wester",
       "label": "Journal note",
