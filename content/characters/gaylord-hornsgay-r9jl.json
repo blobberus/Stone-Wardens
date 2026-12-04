@@ -89,7 +89,7 @@
     }
   ],
   "slotsUsed": [
-    1,
+    0,
     0,
     0,
     0,
@@ -117,12 +117,10 @@
     "success": 0,
     "fail": 0
   },
-  "resourcesUsed": {
-    "lay-on-hands": 5
-  },
+  "resourcesUsed": {},
   "conditions": [],
-  "exhaustion": 1,
-  "heroicInspiration": false,
+  "exhaustion": 0,
+  "heroicInspiration": true,
   "xp": 80,
   "abilities": [],
   "favorites": {
@@ -186,7 +184,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:13:05.532Z",
+  "updated": "2026-12-04T03:13:23.431Z",
   "levelOrder": [
     "paladin"
   ],
