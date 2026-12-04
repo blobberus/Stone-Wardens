@@ -214,7 +214,7 @@
   "hitDiceUsed": {},
   "deathSaves": {
     "success": 0,
-    "fail": 1
+    "fail": 0
   },
   "resourcesUsed": {
     "bardic-inspiration": 1
@@ -285,7 +285,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T05:09:54.153Z",
+  "updated": "2026-12-04T05:10:02.184Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
