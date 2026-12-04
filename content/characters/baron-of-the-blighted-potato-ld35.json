@@ -187,7 +187,7 @@
     "bardic-inspiration": 3
   },
   "conditions": [],
-  "exhaustion": 1,
+  "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 80,
   "abilities": [],
@@ -252,7 +252,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T03:13:41.505Z",
+  "updated": "2026-12-04T03:13:53.986Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
