@@ -206,7 +206,9 @@
     "success": 0,
     "fail": 0
   },
-  "resourcesUsed": {},
+  "resourcesUsed": {
+    "lay-on-hands": 5
+  },
   "conditions": [],
   "exhaustion": 0,
   "heroicInspiration": true,
@@ -273,7 +275,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T04:59:23.062Z",
+  "updated": "2026-12-04T05:01:03.555Z",
   "levelOrder": [
     "paladin"
   ],
