@@ -59,7 +59,8 @@
     "class-skills@paladin:1": [
       "athletics",
       "intimidation"
-    ]
+    ],
+    "paladin-fighting-style@paladin:2": "dueling"
   },
   "skills": [
     "athletics",
@@ -282,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:24:37.336Z",
+  "updated": "2026-12-04T19:24:45.689Z",
   "levelOrder": [
     "paladin",
     "paladin"
