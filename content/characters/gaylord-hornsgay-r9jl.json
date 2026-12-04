@@ -122,6 +122,17 @@
       "attuned": false,
       "notes": "",
       "custom": null
+    },
+    {
+      "uid": "icr4wi",
+      "kind": "weapon",
+      "ref": "dagger",
+      "name": "Dagger",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -207,7 +218,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T03:40:54.233Z",
+  "updated": "2026-12-04T03:42:07.793Z",
   "levelOrder": [
     "paladin"
   ],
