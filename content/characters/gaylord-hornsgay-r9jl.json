@@ -196,7 +196,7 @@
     "cp": 0,
     "sp": 0,
     "ep": 0,
-    "gp": 2,
+    "gp": 0,
     "pp": 0
   },
   "hp": {
@@ -277,7 +277,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T17:15:24.901Z",
+  "updated": "2026-12-04T17:16:03.306Z",
   "levelOrder": [
     "paladin",
     "paladin"
