@@ -184,7 +184,7 @@
     "fail": 0
   },
   "resourcesUsed": {
-    "bardic-inspiration": 1
+    "bardic-inspiration": 3
   },
   "conditions": [],
   "exhaustion": 1,
@@ -252,7 +252,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T03:13:40.094Z",
+  "updated": "2026-12-04T03:13:41.505Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
