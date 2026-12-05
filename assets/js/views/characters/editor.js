@@ -12,7 +12,7 @@ import {
   ready, isReady, onReady, cat, findEntry, entryName, derive, allChoices, skillList, toolList, languageList, profName, R,
   openPicker, openEntryEditor, describeModifiers, modifiersSummary, entrySubtitle, levelDown,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue, choiceSection, choiceLabel, inEditOrder, revealChoice } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, choiceSection, choiceLabel, choiceHome, inEditOrder, revealChoice, openChoicesLine } from './choices.js';
 import { renderScores } from './scores.js';
 import { rerender, section, portraitField, md, fmt, chip, modifiersEditor, cleanModifiers, loading, entryModal, entryDetails } from './widgets.js';
 import { openLevelUp } from './levelup.js';
@@ -401,8 +401,10 @@ function origin({ c, s, choices, openIn }) {
     list.length ? renderChoiceGroups(list, { char: c, sheet: s, mutate, goTo: jump }) : null);
 }
 
-function abilities({ c, s }) {
-  return section('abilities', 'Ability scores', { iconName: 'd20' }, renderScores({ char: c, sheet: s, mutate, ui: E.ui }));
+function abilities({ c, s, choices }) {
+  // ability increases still to place (a background's +2/+1, an ASI) are made in Species & background or Choices
+  const notice = openChoicesLine(inEditOrder(choices.filter((x) => choiceHome(x) === 'abilities'), c), c, null, { box: false, go: (x) => jump(choiceSection(x, c), x.key) });
+  return section('abilities', 'Ability scores', { iconName: 'd20', notice }, renderScores({ char: c, sheet: s, mutate, ui: E.ui }));
 }
 
 function choicesSec({ c, s, choices, openIn }) {

@@ -114,12 +114,14 @@ export function revealChoice(box) {
 /**
  * "To choose: A · B": the open choices of `list` named in one line, each a jump to its rendered box inside `root`
  * (the level-up dialog, a builder step: places where the boxes sit below long lists). Null when none is open.
+ * `go(choice)` replaces the jump (a choice made in another section or step); `box: false` drops the frame, for a
+ * section's `notice` strip.
  */
-export function openChoicesLine(list, char, root) {
+export function openChoicesLine(list, char, root, { go, box = true } = {}) {
   const open = list.filter((c) => !isAnswered(c, currentValue(c, char)));
   if (!open.length) return null;
-  const go = (c) => revealChoice(root?.querySelector(`.ch-choice[data-choice="${CSS.escape(c.key)}"]`));
-  return h('div', { class: 'ch-open-here ch-open-box ui text-sm' }, icon('warning'), h('span', { class: 'ch-open-here-lead' }, 'To choose:'),
+  go = go || ((c) => revealChoice(root?.querySelector(`.ch-choice[data-choice="${CSS.escape(c.key)}"]`)));
+  return h('div', { class: ['ch-open-here', box && 'ch-open-box', 'ui', 'text-sm'] }, icon('warning'), h('span', { class: 'ch-open-here-lead' }, 'To choose:'),
     open.map((c, i) => [i ? h('span', { class: 'ch-open-sep', 'aria-hidden': 'true' }, '·') : null,
       h('button', { class: 'ch-link-btn', type: 'button', 'data-fk': `open-${c.key}`, title: 'Go to this choice', onclick: () => go(c) }, choiceLabel(c))]));
 }
