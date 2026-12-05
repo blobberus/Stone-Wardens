@@ -337,9 +337,9 @@ async function removeLevel(classId) {
   render();
 }
 
-function origin({ c, s, choices }) {
+function origin({ c, s, choices, openIn }) {
   const list = choices.filter((x) => choiceSection(x, c) === 'origin');
-  return section('origin', 'Species & background', { iconName: 'compass' },
+  return section('origin', 'Species & background', { iconName: 'compass', sub: openIn.origin ? `${openIn.origin} open` : null },
     h('div', { class: 'field-grid' },
       field('Species', select([{ value: '', label: '— none —' }, ...cat('species').map((x) => ({ value: x.id, label: `${x.name}${x.origin === 'stub' ? ` (${x.source || 'stub'})` : ''}` }))], c.species.id || '', (v) => mutate((x) => {
         for (const k of Object.keys(x.choices)) if (k.startsWith('species:')) delete x.choices[k];
@@ -361,7 +361,9 @@ function abilities({ c, s }) {
 function choicesSec({ c, s, choices, openIn }) {
   const open = openIn.choices;
   return section('choices', 'Choices', { iconName: 'check', sub: open ? `${open} open` : 'All made' },
-    h('p', { class: 'muted ui text-sm' }, 'Re-open any menu from your classes, levels and feats. Species and background choices are in “Species & background” above.'),
+    h('p', { class: 'muted ui text-sm' }, 'Re-open any menu from your classes, levels and feats. Species and background choices are in ',
+      h('button', { class: 'ch-link-btn', type: 'button', onclick: () => jump('origin') }, 'Species & background'), ' above',
+      openIn.origin ? h('strong', { class: 'ch-open-note' }, ` (${openIn.origin} open there)`) : null, '.'),
     renderChoiceGroups(choices, { char: c, sheet: s, mutate }, { empty: 'No class choices yet: add a class first.', exclude: (x) => choiceSection(x, c) === 'origin' }));
 }
 
