@@ -26,15 +26,25 @@ export function levelUpFlow(char, { onApply, fromXp = true } = {}) {
   const total = fromXp && due > 1 ? due : 1;
   const step = (doc, index) => openLevelUp(doc, {
     chain: total > 1 ? { index, total } : null,
-    onApply: (next) => {
-      onApply?.(next);
+    onApply: (next, info) => {
+      onApply?.(next, info);
       if (index < total && xpStatus(next, R()).due > 0 && totalLevel(next) < 20) setTimeout(() => step(next, index + 1), 60);
     },
   });
   return step(char, 1);
 }
 
-/** openLevelUp(char, {onApply(nextChar), classId, chain:{index,total}}) */
+/**
+ * "Left open: Paladin subclass." for the level-up toast: the choices a new level opened and Apply left unmade
+ * (onApply's second argument, `{ leftOpen }`). Empty when all are made.
+ */
+export function leftOpenText(leftOpen = []) {
+  if (!leftOpen.length) return '';
+  const names = leftOpen.map((c) => c.label || c.name || prettify(c.featureId || c.key));
+  return ` Left open: ${names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ')}.`;
+}
+
+/** openLevelUp(char, {onApply(nextChar, {leftOpen}), classId, chain:{index,total}}) */
 export function openLevelUp(char, { onApply, classId: preset, chain = null } = {}) {
   const total = totalLevel(char);
   if (total >= 20) { toast('Already level 20.'); return null; }
@@ -205,7 +215,9 @@ export function openLevelUp(char, { onApply, classId: preset, chain = null } = {
     if (!st.work) return false;
     let next = st.work;
     if (milestone && st.raiseXp && xs.xp < need) next = setXp(next, need, { note: `Milestone: level ${total + 1}` });
-    onApply?.(next);
+    let leftOpen = [];
+    try { leftOpen = pendingChoices(next).filter((c) => !st.beforePending.has(c.key)); } catch { leftOpen = []; }
+    onApply?.(next, { leftOpen });
     return true;
   }
 

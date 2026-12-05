@@ -28,7 +28,7 @@ import {
 } from './skin.js'; // Sheet style section
 // XP set here opens Level Up when it crosses a threshold (same as the sheet's XP window)
 import { setXp, xpLevelsCrossed, xpStatus, charLevel } from './engine-xp.js';
-import { levelUpFlow } from './levelup.js';
+import { levelUpFlow, leftOpenText } from './levelup.js';
 import { TAGS as SMART_TAGS, normalizeTags as normSmartTags } from './engine-tags.js'; // manual tags on custom abilities
 import { removeAbilityFavorites, dropSpellFavorite, spellFavKey } from './engine-favs.js'; // a removed ability / spell drops its sheet star
 
@@ -223,7 +223,7 @@ function changeXp(v) {
   toast(`${next.name || 'The character'} reached level ${st.xpLevel}${st.due > 1 ? ` (${st.due} levels to take)` : ''}!`, { type: 'success', timeout: 5000 });
   setTimeout(() => {
     flushPersist(next.id);
-    levelUpFlow(E.char, { fromXp: true, onApply: (lv) => { E.char = lv; persist(lv); render(); toast(`Now level ${totalLevel(lv)}.`, { type: 'success' }); } });
+    levelUpFlow(E.char, { fromXp: true, onApply: (lv, info) => { E.char = lv; persist(lv); render(); toast(`Now level ${totalLevel(lv)}.${leftOpenText(info?.leftOpen)}`, { type: 'success', timeout: info?.leftOpen?.length ? 6000 : 3500 }); } });
   }, 0);
 }
 
@@ -335,7 +335,7 @@ function classes({ c, s }) {
   const total = totalLevel(c);
   return section('classes', 'Classes & levels', {
     iconName: 'level-up',
-    actions: [h('button', { class: 'btn btn-sm', type: 'button', disabled: total >= 20, onclick: () => { flushPersist(c.id); openLevelUp(E.char, { onApply: (next) => { E.char = next; persist(next); render(); toast(`Now level ${totalLevel(next)}.`, { type: 'success' }); } }); } }, icon('level-up'), total ? 'Level up…' : 'Add a class…')],
+    actions: [h('button', { class: 'btn btn-sm', type: 'button', disabled: total >= 20, onclick: () => { flushPersist(c.id); openLevelUp(E.char, { onApply: (next, info) => { E.char = next; persist(next); render(); toast(`Now level ${totalLevel(next)}.${leftOpenText(info?.leftOpen)}`, { type: 'success', timeout: info?.leftOpen?.length ? 6000 : 3500 }); } }); } }, icon('level-up'), total ? 'Level up…' : 'Add a class…')],
   },
   c.classes.length ? c.classes.map((row, ci) => {
     const cls = findEntry('class', row.id);

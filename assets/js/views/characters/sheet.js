@@ -15,7 +15,7 @@ import {
 } from './bridge.js';
 import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, optionsFor, LIST_TYPES } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
-import { levelUpFlow, openLevelDown } from './levelup.js';
+import { levelUpFlow, openLevelDown, leftOpenText } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
 import { xpMeter, openXpWindow, levelsDue } from './xp.js';
 import { spellStats, spellIssues, addSpellIssues, rollDice, shortCastingTime, shortRange, spellFxKeys, spellPasses, spellFilterOptions } from './engine-spells.js';
@@ -2025,7 +2025,7 @@ function notes(c) {
 /** Level Up: chained once per due level when XP earned several (fromXp), else a single (milestone) level. */
 function levelUp({ fromXp = true } = {}) {
   flushPersist(S.id);
-  levelUpFlow(S.char, { fromXp, onApply: (next) => { replaceChar(next); toast(`${next.name || 'Character'} is now level ${totalLevel(next)}.`, { type: 'success' }); } });
+  levelUpFlow(S.char, { fromXp, onApply: (next, info) => { replaceChar(next); toast(`${next.name || 'Character'} is now level ${totalLevel(next)}.${leftOpenText(info?.leftOpen)}`, { type: 'success', timeout: info?.leftOpen?.length ? 6000 : 3500 }); } });
 }
 
 function levelDownDialog() {
