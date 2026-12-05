@@ -787,6 +787,8 @@ details.ch-feat[open] > summary::before { transform: none; }
 }
 .ch-choice.is-pending { border-left-color: var(--warn); }
 .ch-open-note { color: var(--warn); }
+.ch-choice:focus { outline: none; }
+.ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-choice.is-answered { border-left-color: var(--ok); }
 .ch-choice .ch-choice { background: var(--surface-2); }
 .ch-choice-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); }

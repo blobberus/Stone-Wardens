@@ -40,16 +40,16 @@ const SECTIONS = [
 
 const E = { root: null, id: null, char: null, ui: {} };
 
-export function showEditor(root, id, sectionId, { reload = false } = {}) {
+export function showEditor(root, id, sectionId, { reload = false, choice = null } = {}) {
   E.root = root;
   if (reload || E.id !== id || !E.char) { if (E.id) flushPersist(E.id); E.id = id; E.char = getCharacter(id); E.ui = {}; }
   if (!E.char) {
     mount(root, h('div', { class: 'empty-state' }, icon('warning'), h('h3', null, 'Character not found'), h('div', { class: 'row' }, h('a', { class: 'btn', href: href(VIEW) }, 'All characters'))));
     return;
   }
-  if (!isReady()) { mount(root, loading()); ready().then(() => { if (E.root === root && E.id === id) { render(); jump(sectionId); } }); return; }
+  if (!isReady()) { mount(root, loading()); ready().then(() => { if (E.root === root && E.id === id) { render(); jump(sectionId, choice); } }); return; }
   render();
-  jump(sectionId);
+  jump(sectionId, choice);
 }
 
 export function hideEditor() { if (E.id) flushPersist(E.id); }
@@ -67,12 +67,31 @@ export const currentEditorId = () => E.id;
 
 onReady(() => { if (E.char && E.root?.isConnected && !E.root.closest('[hidden]')) render(); });
 
-function jump(sectionId) {
-  if (!sectionId) return;
+// ?c=<choice key> (the sheet's open-choice links): that choice's own box, centred, flashed and focused
+function jump(sectionId, choiceKey) {
+  if (!sectionId && !choiceKey) return;
   requestAnimationFrame(() => {
-    const el = E.root.querySelector(`[data-sec="${CSS.escape(sectionId)}"]`);
+    const box = choiceKey ? choiceBox(choiceKey) : null;
+    if (box) { showChoice(box); return; }
+    const el = sectionId && E.root.querySelector(`[data-sec="${CSS.escape(sectionId)}"]`);
     el?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
+}
+
+const choiceBox = (key) => E.root?.querySelector(`.ch-editor-main [data-choice="${CSS.escape(key)}"]`) || null;
+
+function showChoice(box) {
+  const key = box.dataset.choice;
+  E.lastChoice = key;
+  const sec = box.closest('[data-sec]')?.dataset.sec || 'choices';
+  history.replaceState(null, '', `${href(VIEW, E.id, 'edit')}?s=${sec}&c=${encodeURIComponent(key)}`);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  box.classList.remove('ch-flash');
+  void box.offsetWidth; // restart the flash
+  box.classList.add('ch-flash');
+  box.setAttribute('tabindex', '-1');
+  box.focus({ preventScroll: true });
 }
 
 function mutate(fn, { redraw = true } = {}) {

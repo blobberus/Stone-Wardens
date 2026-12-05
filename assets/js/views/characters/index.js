@@ -52,7 +52,7 @@ function show(route) {
     const fresh = prevMode !== 'edit' || prevId !== id;
     mode = 'edit'; currentId = id;
     root.dataset.mode = mode;
-    showEditor(root, id, route.query?.s, { reload: fresh });
+    showEditor(root, id, route.query?.s, { reload: fresh, choice: route.query?.c || null });
   } else {
     const fresh = prevMode !== 'sheet' || prevId !== id;
     mode = 'sheet'; currentId = id;
