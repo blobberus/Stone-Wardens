@@ -62,9 +62,10 @@ export function rollAll(char, ui) {
 }
 
 /**
- * renderScores({char, sheet, mutate, ui}) — method tabs, generator controls and a breakdown table.
+ * renderScores({char, sheet, mutate, ui, bgWhere}) — method tabs, generator controls and a breakdown table; bgWhere names
+ * where the background's bonuses are set (the builder's Background step, Edit all's Species & background).
  */
-export function renderScores({ char, sheet, mutate, ui }) {
+export function renderScores({ char, sheet, mutate, ui, bgWhere = 'the Background step' }) {
   const method = char.abilityMethod || 'manual';
   const base = char.baseAbilities;
   const tabs = h('div', { class: 'tabs ch-method-tabs', role: 'tablist' }, METHODS.map((m) => h('button', {
@@ -140,5 +141,5 @@ export function renderScores({ char, sheet, mutate, ui }) {
         h('td', { class: 'num' }, h('strong', null, String(score))), h('td', { class: 'num' }, fmt(sheet.abilities[a.id].mod)));
     }))));
   return h('div', { class: 'stack ch-scores' }, tabs, controls, table,
-    h('p', { class: 'field-hint' }, 'Background bonuses are set in the Background step; ability score improvements and feats add the rest.'));
+    h('p', { class: 'field-hint' }, `Background bonuses are set in ${bgWhere}; ability score improvements and feats add the rest.`));
 }
