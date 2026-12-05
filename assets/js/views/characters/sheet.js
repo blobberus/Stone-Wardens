@@ -13,7 +13,7 @@ import {
   derive, allChoices, findEntry, entryName, skillList, profName, conditionList, masteryInfo, propertyInfo, R,
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
-import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome } from './choices.js';
+import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, LIST_TYPES } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
@@ -1627,6 +1627,13 @@ function feature(f, choiceByKey, resByKey, tags = [], fav = false) {
   const choice = f.choiceKey ? choiceByKey.get(f.choiceKey) : null;
   const value = choice ? currentValue(choice, S.char) : null;
   const picks = choice ? valueNames(choice, value, { char: S.char, sheet: S.sheet }) : '';
+  // Still open, itself or a choice under it (an invocation's cantrip, a feat's skills): an amber badge, "1 / 2" for a list
+  // with part picked. The sheet's open list decides, like the notice above the sheet.
+  const k = choice?.key;
+  const openHereList = k ? S.sheet.pending.filter((p) => p.key === k || p.parentKey === k || String(p.key).startsWith(`${k}/`) || String(p.key).startsWith(`${k}>`)) : [];
+  const open = openHereList.length > 0;
+  const n = readIds(value).length;
+  const need = open && n && LIST_TYPES.has(choice.type) && openHereList.some((p) => p.key === k) ? `${n} / ${countOf(choice, S.sheet)}` : 'choose';
   const body = h('div', { class: 'ch-feat-body' });
   const fill = () => {
     if (body.dataset.filled) return;
@@ -1645,13 +1652,14 @@ function feature(f, choiceByKey, resByKey, tags = [], fav = false) {
       h('span', { class: 'ch-feat-name' }, f.name),
       f.levels?.length > 1 ? h('span', { class: 'badge' }, `Lv ${f.levels.join(', ')}`) : f.level ? h('span', { class: 'badge' }, `Lv ${f.level}`) : null,
       f.via ? h('span', { class: 'ch-feat-pick' }, `via ${f.via}`) : null,
-      picks ? h('span', { class: 'ch-feat-pick' }, picks) : choice ? h('span', { class: 'badge badge-warn' }, 'choose') : null,
+      picks ? h('span', { class: 'ch-feat-pick' }, picks) : null,
+      open ? h('span', { class: 'badge badge-warn', title: 'This choice is still open' }, need) : null,
       h('span', { class: 'spacer' }),
       res ? resourcePips(res, true) : null),
     body,
     // The open row is the feature's own menu: its Favorite toggle (repaints the sheet) and, if any, its choice
     h('div', { class: 'ch-feat-choice row' }, favButton('features', featureFavKey(f), f.name),
-      choice ? h('button', { class: 'btn btn-sm', type: 'button', onclick: () => openChoice(choice) }, icon('edit'), picks ? 'Change choice' : 'Choose') : null));
+      choice ? h('button', { class: ['btn', 'btn-sm', open && 'ch-open-btn'], type: 'button', onclick: () => openChoice(choice) }, icon('edit'), open ? 'Choose' : 'Change choice') : null));
   det.addEventListener('toggle', () => { if (det.open) { S.openFeatures.add(fid); fill(); } else S.openFeatures.delete(fid); });
   if (det.open) fill();
   return det;

@@ -796,6 +796,7 @@ details.ch-feat[open] > summary::before { transform: none; }
 .ch-open-here .ch-link-btn { color: var(--warn); font-weight: 600; text-align: left; }
 .ch-open-sep { opacity: 0.6; }
 .ch-open-more { color: var(--warn); }
+.ch-open-btn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
 .ch-choice:focus { outline: none; }
 .ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-choice.is-answered { border-left-color: var(--ok); }
