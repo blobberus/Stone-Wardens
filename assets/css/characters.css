@@ -796,6 +796,9 @@ details.ch-feat[open] > summary::before { transform: none; }
   border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); border-left: 4px solid var(--warn);
 }
 .ch-choice.is-pending > .ch-choice-head .badge-warn { font-weight: 700; border-color: var(--warn); }
+/* ...and so does the control it waits on: an empty menu, a picker with picks still to make */
+.ch-choice .select.is-need { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+.ch-choice .btn.is-need { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
 .ch-choice-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); }
 .ch-choice-label { font: 700 var(--text-sm) / 1.3 var(--font-ui); }
 .ch-choice-note { margin: 0; font: 400 var(--text-xs) / 1.45 var(--font-ui); color: var(--ink-muted); }

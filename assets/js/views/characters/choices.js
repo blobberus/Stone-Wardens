@@ -373,7 +373,7 @@ function renderSinglePick(choice, value, options, ctx) {
   const cur = readIds(value)[0] ?? '';
   if (options.length > 40 || options.some((o) => o.entry && o.description)) return renderPickerButton(choice, value, 1, options, ctx);
   return select([{ value: '', label: '— choose —' }, ...options.map((o) => ({ value: o.id, label: `${o.name}${o.meta ? ` (${o.meta})` : ''}`, disabled: o.disabled && o.id !== cur }))],
-    cur, (v) => setChoice(choice, ctx, encode(choice, v ? [v] : [])), { 'data-fk': `sel:${choice.key}` });
+    cur, (v) => setChoice(choice, ctx, encode(choice, v ? [v] : [])), { class: ['select', cur === '' && 'is-need'], 'data-fk': `sel:${choice.key}` });
 }
 
 function renderMultiPick(choice, value, count, options, ctx) {
@@ -417,7 +417,8 @@ function renderPickerButton(choice, value, count, options, ctx) {
     picked.length ? h('div', { class: 'row ch-chip-row' }, picked.map((o) => h('span', { class: 'chip' },
       o.entry ? h('button', { class: 'ch-link-btn', type: 'button', onclick: () => entryModal(o.entry) }, o.name) : o.name,
       h('button', { class: 'chip-x', type: 'button', 'aria-label': `Remove ${o.name}`, onclick: () => setChoice(choice, ctx, encode(choice, ids.filter((x) => x !== o.id))) }, icon('close'))))) : null,
-    h('button', { class: 'btn btn-sm', type: 'button', onclick: open, 'data-fk': `pick:${choice.key}` }, icon(picked.length ? 'edit' : 'plus'),
+    // the button still waiting for picks is marked (is-need), like an empty menu
+    h('button', { class: ['btn', 'btn-sm', picked.length < count && options.length && 'is-need'], type: 'button', onclick: open, 'data-fk': `pick:${choice.key}` }, icon(picked.length ? 'edit' : 'plus'),
       picked.length ? (count > 1 ? `Change (${picked.length}/${count})` : 'Change') : count > 1 ? `Choose ${count}` : 'Choose…'),
     !options.length ? h('span', { class: 'field-hint' }, 'Nothing to choose from yet (check level, spell list or prerequisites).') : null);
 }
