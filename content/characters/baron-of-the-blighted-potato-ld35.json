@@ -179,7 +179,7 @@
     },
     {
       "qty": 1,
-      "equipped": false,
+      "equipped": true,
       "attuned": false,
       "notes": "",
       "custom": null,
@@ -285,7 +285,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-04T05:12:26.354Z",
+  "updated": "2026-12-05T20:53:43.416Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
