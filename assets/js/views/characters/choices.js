@@ -503,7 +503,7 @@ export function abilityIncrease(spec, value, onChange, ctx) {
       onChange(next);
     };
     return h('div', { class: ['ch-asi-row', mine && 'is-on'] },
-      h('span', { class: 'ch-asi-name' }, a.full),
+      h('span', { class: 'ch-asi-name' }, h('span', { class: 'ch-asi-full' }, a.full), h('span', { class: 'ch-asi-short', title: a.full }, a.name)),
       h('span', { class: 'ch-asi-score num' }, String(base), mine ? h('span', { class: 'accent' }, ` → ${base + mine}`) : null),
       h('span', { class: 'ch-stepper' },
         h('button', { class: 'btn-icon btn-sm', type: 'button', disabled: mine <= 0, 'aria-label': `Lower ${a.full}`, onclick: () => set(mine - 1), 'data-fk': `asi:${spec.key || ''}:${a.id}:-` }, icon('minus')),
