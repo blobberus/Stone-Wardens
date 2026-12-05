@@ -119,7 +119,8 @@ function render() {
   const open = choices.filter((x) => !isAnswered(x, currentValue(x, c)));
   const openIn = { origin: 0, choices: 0 };
   for (const x of open) openIn[choiceSection(x, c)] += 1;
-  const ctx = { c, s, computed, choices, openIn };
+  const toPick = spellsToPick(s); // cantrips / prepared spells under each caster's limit: the Spells badge
+  const ctx = { c, s, computed, choices, openIn, toPick };
   rerender(E.root, () => mount(E.root,
     h('header', { class: 'view-head' },
       h('h1', { class: 'view-title' }, `Edit ${c.name || 'character'}`),
@@ -127,9 +128,10 @@ function render() {
     saveBar(c, 'top', open.length),
     h('div', { class: 'ch-editor' },
       h('nav', { class: 'ch-editor-nav', 'aria-label': 'Edit sections' }, h('ul', { role: 'list' }, SECTIONS.map(([id, label]) => {
-        const n = openIn[id] || 0;
+        const n = id === 'spells' ? toPick : openIn[id] || 0;
+        const what = id === 'spells' ? `spell${n === 1 ? '' : 's'} still to pick` : `choice${n === 1 ? '' : 's'} still open here`;
         return h('li', null, h('button', { class: 'nav-item', type: 'button', onclick: () => { history.replaceState(null, '', `${href(VIEW, c.id, 'edit')}?s=${id}`); jump(id); } },
-          label, n ? h('span', { class: 'badge badge-warn', title: `${n} choice${n === 1 ? '' : 's'} still open here` }, String(n)) : null));
+          label, n ? h('span', { class: 'badge badge-warn', title: `${n} ${what}` }, String(n)) : null));
       }))),
       h('div', { class: 'ch-editor-main stack-lg stack' },
         openList(open, c),
@@ -569,7 +571,9 @@ function feats({ c, s }) {
     granted.length ? h('p', { class: 'ui text-sm' }, h('strong', null, 'All feats on the sheet: '), [...new Set(granted.map((f) => f.name))].join(', ')) : null);
 }
 
-function spells({ c, s }) {
+const spellsToPick = (s) => s.spellcasting.reduce((n, sc) => n + Math.max(0, (sc.cantrips || 0) - (sc.cantripCount || 0)) + Math.max(0, (sc.prepared || 0) - (sc.preparedCount || 0)), 0);
+
+function spells({ c, s, toPick }) {
   const casters = s.spellcasting.map((x) => x.class);
   const classOpts = [{ value: '', label: '— other —' }, ...[...new Set([...casters, ...c.classes.map((r) => r.id)])].map((id) => ({ value: id, label: entryName('class', id) }))];
   const add = async () => {
@@ -580,7 +584,6 @@ function spells({ c, s }) {
   // each caster's counts as on the sheet's Spells tab; what is still to pick in the warning color
   const cnt = (label, k, max, verb) => (max ? h('span', { class: k < max ? 'ch-open-note' : k > max ? 'danger-text' : 'muted' },
     `${label} ${k}/${max}${k < max ? ` · ${max - k} to ${verb}` : ''}`) : null);
-  const toPick = s.spellcasting.reduce((n, sc) => n + Math.max(0, (sc.cantrips || 0) - (sc.cantripCount || 0)) + Math.max(0, (sc.prepared || 0) - (sc.preparedCount || 0)), 0);
   const counts = s.spellcasting.filter((sc) => sc.cantrips || sc.prepared).map((sc) => h('p', { class: 'ui text-sm ch-edit-spell-counts' },
     h('strong', null, entryName('class', sc.class)), cnt('Cantrips', sc.cantripCount || 0, sc.cantrips, 'learn'), cnt('Prepared', sc.preparedCount || 0, sc.prepared, 'prepare')));
   return section('spells', 'Spells', { iconName: 'sparkle', sub: toPick ? `${toPick} to pick` : null, actions: [h('button', { class: 'btn btn-sm', type: 'button', onclick: add }, icon('plus'), 'Add spells')] },
