@@ -77,6 +77,19 @@ export function parseKey(key) {
   return { source: 'other' };
 }
 
+/**
+ * The Edit-all section that shows a choice: species, background (with its origin feat) and the starting
+ * languages are under "Species & background" ('origin'); everything else is under "Choices".
+ */
+export function choiceSection(choice, char) {
+  const k = String(choice?.key || '');
+  if (/^(species|background|bg|origin)[:/]/.test(k) || ['species', 'subspecies', 'background', 'origin'].includes(choice?.sourceType)) return 'origin';
+  const bg = findEntry('background', char?.background?.id);
+  return bg?.feat?.id && k.startsWith(`feat:${bg.feat.id}`) && !/@\d+/.test(k.split('/')[0]) ? 'origin' : 'choices';
+}
+
+export const choiceLabel = (choice) => choice?.label || choice?.name || prettify(choice?.featureId || choice?.key);
+
 const SOURCE_ORDER = { species: 0, subspecies: 0, background: 1, origin: 1.5, class: 2, subclass: 2, option: 2, feat: 3, custom: 4 };
 
 export function groupOf(choice) {
@@ -288,7 +301,7 @@ export function renderChoice(choice, ctx) {
       : h('span', { class: ['badge', answered ? 'badge-ok' : 'badge-warn'] }, answered ? 'Chosen' : 'Choose');
   if (!ctx.headless) {
     box.append(h('div', { class: 'ch-choice-head' },
-      h('span', { class: 'ch-choice-label' }, choice.label || choice.name || prettify(choice.featureId || choice.key)),
+      h('span', { class: 'ch-choice-label' }, choiceLabel(choice)),
       choice.changeable ? h('span', { class: 'badge', title: 'You can change this later' }, `changeable: ${prettify(choice.changeable)}`) : null,
       h('span', { class: 'spacer' }),
       status));

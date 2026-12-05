@@ -1,4 +1,4 @@
-// Edit-all menu (#/characters/<id>/edit[?s=section]): every stored field, every choice, extra proficiencies,
+// Edit-all menu (#/characters/<id>/edit[?s=section][&c=choiceKey]): every stored field, every choice, extra proficiencies,
 // overrides with computed hints, details, Advanced (special/custom abilities), delete.
 import { h, mount } from '../../core/dom.js';
 import { icon, toast, openModal, confirmDialog, input, select, field, markdownEditor, numberInput, checkbox, pickFromList } from '../../core/ui.js';
@@ -12,7 +12,7 @@ import {
   ready, isReady, onReady, cat, findEntry, entryName, derive, allChoices, skillList, toolList, languageList, profName, R,
   openPicker, openEntryEditor, describeModifiers, modifiersSummary, entrySubtitle, levelDown,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, choiceSection } from './choices.js';
 import { renderScores } from './scores.js';
 import { rerender, section, portraitField, md, fmt, chip, modifiersEditor, cleanModifiers, loading, entryModal, entryDetails } from './widgets.js';
 import { openLevelUp } from './levelup.js';
@@ -333,16 +333,10 @@ async function removeLevel(classId) {
   render();
 }
 
-function isOriginChoice(x, c) {
-  const bg = findEntry('background', c.background.id);
-  return /^(species|background|origin):/.test(x.key) || ['species', 'subspecies', 'background', 'origin'].includes(x.sourceType)
-    || (!!bg?.feat?.id && String(x.key).startsWith(`feat:${bg.feat.id}`) && !/@\d+/.test(String(x.key).split('/')[0]));
-}
-
 function origin({ c, s, choices }) {
   const sp = findEntry('species', c.species.id);
   const bg = findEntry('background', c.background.id);
-  const list = choices.filter((x) => isOriginChoice(x, c));
+  const list = choices.filter((x) => choiceSection(x, c) === 'origin');
   return section('origin', 'Species & background', { iconName: 'compass' },
     h('div', { class: 'field-grid' },
       field('Species', select([{ value: '', label: '— none —' }, ...cat('species').map((x) => ({ value: x.id, label: `${x.name}${x.origin === 'stub' ? ` (${x.source || 'stub'})` : ''}` }))], c.species.id || '', (v) => mutate((x) => {
@@ -365,7 +359,7 @@ function choicesSec({ c, s, choices }) {
   const open = choices.filter((x) => !isAnswered(x, currentValue(x, c))).length;
   return section('choices', 'Choices', { iconName: 'check', sub: open ? `${open} open` : 'All made' },
     h('p', { class: 'muted ui text-sm' }, 'Re-open any menu from your classes, levels and feats. Species and background choices are in “Species & background” above.'),
-    renderChoiceGroups(choices, { char: c, sheet: s, mutate }, { empty: 'No class choices yet: add a class first.', exclude: (x) => isOriginChoice(x, c) }));
+    renderChoiceGroups(choices, { char: c, sheet: s, mutate }, { empty: 'No class choices yet: add a class first.', exclude: (x) => choiceSection(x, c) === 'origin' }));
 }
 
 // Skills, expertise and saves are edited in the tables below (overrides.proficiency); these stay simple add-lists.
