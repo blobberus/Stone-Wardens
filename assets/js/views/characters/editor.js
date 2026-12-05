@@ -87,7 +87,11 @@ function render() {
   const blankOv = { ...c, overrides: { ...blankOverrides(), proficiency: c.overrides.proficiency } };
   const computed = derive(blankOv);
   const choices = allChoices(c, s);
-  const ctx = { c, s, computed, choices };
+  // Open choices, each counted in the section that shows it (Species & background or Choices)
+  const open = choices.filter((x) => !isAnswered(x, currentValue(x, c)));
+  const openIn = { origin: 0, choices: 0 };
+  for (const x of open) openIn[choiceSection(x, c)] += 1;
+  const ctx = { c, s, computed, choices, openIn };
   rerender(E.root, () => mount(E.root,
     h('header', { class: 'view-head' },
       h('h1', { class: 'view-title' }, `Edit ${c.name || 'character'}`),
@@ -95,9 +99,9 @@ function render() {
     saveBar(c, 'top'),
     h('div', { class: 'ch-editor' },
       h('nav', { class: 'ch-editor-nav', 'aria-label': 'Edit sections' }, h('ul', { role: 'list' }, SECTIONS.map(([id, label]) => {
-        const n = id === 'choices' ? choices.filter((x) => !isAnswered(x, currentValue(x, c))).length : 0;
+        const n = openIn[id] || 0;
         return h('li', null, h('button', { class: 'nav-item', type: 'button', onclick: () => { history.replaceState(null, '', `${href(VIEW, c.id, 'edit')}?s=${id}`); jump(id); } },
-          label, n ? h('span', { class: 'badge badge-warn' }, String(n)) : null));
+          label, n ? h('span', { class: 'badge badge-warn', title: `${n} choice${n === 1 ? '' : 's'} still open here` }, String(n)) : null));
       }))),
       h('div', { class: 'ch-editor-main stack-lg stack' },
         identity(ctx), appearance(ctx), classes(ctx), origin(ctx), abilities(ctx), choicesSec(ctx), proficiencies(ctx), feats(ctx), spells(ctx),
@@ -354,8 +358,8 @@ function abilities({ c, s }) {
   return section('abilities', 'Ability scores', { iconName: 'd20' }, renderScores({ char: c, sheet: s, mutate, ui: E.ui }));
 }
 
-function choicesSec({ c, s, choices }) {
-  const open = choices.filter((x) => !isAnswered(x, currentValue(x, c))).length;
+function choicesSec({ c, s, choices, openIn }) {
+  const open = openIn.choices;
   return section('choices', 'Choices', { iconName: 'check', sub: open ? `${open} open` : 'All made' },
     h('p', { class: 'muted ui text-sm' }, 'Re-open any menu from your classes, levels and feats. Species and background choices are in “Species & background” above.'),
     renderChoiceGroups(choices, { char: c, sheet: s, mutate }, { empty: 'No class choices yet: add a class first.', exclude: (x) => choiceSection(x, c) === 'origin' }));
