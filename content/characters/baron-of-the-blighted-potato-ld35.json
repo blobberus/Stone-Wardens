@@ -198,6 +198,17 @@
       "kind": "weapon",
       "ref": "shortbow",
       "name": "Shortbow"
+    },
+    {
+      "uid": "37lst1",
+      "kind": "gear",
+      "ref": "viol",
+      "name": "Viol",
+      "qty": 1,
+      "equipped": false,
+      "attuned": false,
+      "notes": "",
+      "custom": null
     }
   ],
   "currency": {
@@ -285,7 +296,7 @@
   },
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-05T20:53:43.416Z",
+  "updated": "2026-12-05T22:04:58.087Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
