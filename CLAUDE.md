@@ -351,6 +351,17 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   Healing, each damage type present, Concentration, Ritual, Bonus action, Reaction); one choice per group, all combined. Pure helpers in engine-spells.js
   (`spellFxKeys`, `spellPasses`, `spellFilterOptions`, `shortCastingTime`, `shortRange`); the sheet only toggles
   `hidden` on rows (state per character for the session), so typing never repaints the sheet.
+- Open choices (`sheet.pending`): choices.js `choiceSection(choice, char)` names the Edit-all section that shows a
+  choice ('origin' = Species & background, else 'choices'; one helper for the editor, the sheet links and the audits)
+  and `choiceHome(choice)` the sheet section it belongs to (abilities | skills | proficiencies | features). Sheet: the
+  pending callout's names open the choice in place (`openChoice`), "Make choices" links to the first open one
+  (`#/characters/<id>/edit?s=<section>&c=<key>`: the editor centres, flashes and focuses that `.ch-choice`); each home
+  section shows a "To choose:" notice under its head (widgets.js `section(…, { notice })`); a feature row with an open
+  choice (or sub-choice, by `parentKey` / `key/` / `key>` prefix) says "choose" or "n / count". Edit all: an open box is
+  warm with a warning edge (`.ch-choice.is-pending`), its empty select / picker button / + steppers carry `is-need`,
+  the top lists every open choice as a jump, each nav badge counts the open choices its section shows, and the sticky
+  bar's "Next choice" walks them in page order (wraps; icon-only in a narrow bar, container `ch-savebar`). A spell
+  pick from the character's own spells with none to offer says what to learn first (choices.js `emptyHint`).
 - Details in choosers: every row of the compendium picker (Add spells, inventory, Edit all feats/spells) and of a
   `pickFromList` with a `details(item)` option (choices.js spell / feat / weapon / tool picks, the ASI-or-feat feat
   list, the builder's caster picks, Edit all weapon / tool proficiencies) ends in a "Details" button (ui.js
