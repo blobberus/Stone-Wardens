@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/journal/locations/towns-and-villages/lonestar.md",
+      "title": "Lonestar",
+      "label": "Journal note",
+      "href": "#/journal/locations/towns-and-villages/lonestar",
+      "at": "2026-12-05T22:48:30.540Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/journal/regions/southern-caspana-2.md",
       "title": "Southern Caspana",
       "label": "Journal note",
