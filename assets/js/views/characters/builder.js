@@ -186,7 +186,11 @@ function summary({ char: c, sheet: s, open }) {
         s.abilities[a.id].saveProf ? h('span', { class: 'ch-save-dot', title: 'Saving throw proficiency' }) : null))),
       profSkills.length ? h('p', { class: 'ui text-sm' }, h('strong', null, 'Skills: '), profSkills.join(', ')) : null,
       s.languages.length ? h('p', { class: 'ui text-sm' }, h('strong', null, 'Languages: '), s.languages.map((l) => (R().languages || []).find((x) => x.id === l)?.name || prettify(l)).join(', ')) : null,
-      totalOpen ? h('p', { class: 'ui text-sm' }, h('span', { class: 'badge badge-warn' }, `${totalOpen} open`), ' choices left — fine to finish later.') : h('p', { class: 'ui text-sm muted' }, 'No open choices.'),
+      totalOpen ? h('p', { class: 'ui text-sm' }, h('span', { class: 'badge badge-warn' }, `${totalOpen} open`), ' choices left — fine to finish later: ',
+        // each step with open choices, a jump to that step
+        STEPS.map((st, i) => [st, i]).filter(([st]) => open[st.id]).map(([st, i], k) => [k ? ', ' : null,
+          h('button', { class: 'ch-link-btn', type: 'button', 'data-fk': `sum-open-${st.id}`, onclick: () => go(i) }, `${st.label} (${open[st.id]})`)]), '.')
+        : h('p', { class: 'ui text-sm muted' }, 'No open choices.'),
       s.warnings.length ? h('details', { class: 'ui text-sm' }, h('summary', { class: 'muted' }, `${s.warnings.length} note${s.warnings.length === 1 ? '' : 's'}`), h('ul', null, s.warnings.slice(0, 12).map((w) => h('li', null, String(w))))) : null));
 }
 
