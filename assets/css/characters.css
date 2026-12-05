@@ -934,6 +934,16 @@ div.ch-optcard { cursor: default; }
   margin: 0 calc(var(--view-pad) * -1) var(--space-4); padding: var(--space-2) var(--view-pad);
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
+/* With "Next choice" in it the top bar sheds words as it narrows (its own width: the sidebar may be open), staying one row */
+.ch-savebar.is-top { container: ch-savebar / inline-size; }
+@container ch-savebar (max-width: 640px) {
+  .ch-savebar.has-next .ch-save-state { display: none; }
+}
+@container ch-savebar (max-width: 480px) {
+  .ch-savebar .ch-next-choice { flex: 0 0 auto; padding-inline: 10px; }
+  .ch-next-word, .ch-savebar.has-next .ch-back-more { display: none; }
+  .ch-savebar.has-next .btn:first-child { text-transform: capitalize; }
+}
 .ch-savebar.is-bottom { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .ch-save-state { color: var(--ink-muted); }
 .ch-page[data-mode="edit"] .ch-editor-nav { top: calc(var(--ch-stick, 0px) + var(--control-h) + var(--space-2) * 2 + 1px + var(--space-3)); }

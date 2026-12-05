@@ -79,6 +79,21 @@ function jump(sectionId, choiceKey) {
 }
 
 const choiceBox = (key) => E.root?.querySelector(`.ch-editor-main [data-choice="${CSS.escape(key)}"]`) || null;
+const openBoxes = () => [...(E.root?.querySelectorAll('.ch-editor-main .ch-choice.is-pending') || [])];
+
+/** Next open choice after the last one shown (else the first below the save bar), wrapping to the first. */
+function nextChoice() {
+  const boxes = openBoxes();
+  if (!boxes.length) { toast('Every choice is made.'); return; }
+  const cur = E.lastChoice ? choiceBox(E.lastChoice) : null;
+  let next = null;
+  if (cur) next = boxes.find((b) => b !== cur && (cur.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+  else {
+    const bar = E.root.querySelector('.ch-savebar.is-top')?.getBoundingClientRect().bottom ?? 0;
+    next = boxes.find((b) => b.getBoundingClientRect().top > bar + 4);
+  }
+  showChoice(next || boxes[0]);
+}
 
 function showChoice(box) {
   const key = box.dataset.choice;
@@ -115,7 +130,7 @@ function render() {
     h('header', { class: 'view-head' },
       h('h1', { class: 'view-title' }, `Edit ${c.name || 'character'}`),
       h('p', { class: 'view-sub' }, 'Every change applies instantly and is kept as a local draft; Save changes commits it for the party.')),
-    saveBar(c, 'top'),
+    saveBar(c, 'top', open.length),
     h('div', { class: 'ch-editor' },
       h('nav', { class: 'ch-editor-nav', 'aria-label': 'Edit sections' }, h('ul', { role: 'list' }, SECTIONS.map(([id, label]) => {
         const n = openIn[id] || 0;
@@ -148,10 +163,16 @@ function openList(open, c) {
 
 const isUnsaved = () => store.isDirty() || (!!E.id && hasPendingWrite(E.id));
 
-function saveBar(c, where) {
-  return h('div', { class: ['ch-savebar', `is-${where}`], 'data-savebar': where, role: where === 'top' ? 'region' : null, 'aria-label': where === 'top' ? 'Save' : null },
-    h('a', { class: 'btn', href: href(VIEW, c.id) }, icon('chevron-left'), 'Back to sheet'),
+function saveBar(c, where, openCount = 0) {
+  const next = where === 'top' && openCount > 0;
+  return h('div', { class: ['ch-savebar', `is-${where}`, next && 'has-next'], 'data-savebar': where, role: where === 'top' ? 'region' : null, 'aria-label': where === 'top' ? 'Save' : null },
+    h('a', { class: 'btn', href: href(VIEW, c.id), 'aria-label': 'Back to sheet' }, icon('chevron-left'), h('span', null, h('span', { class: 'ch-back-more' }, 'Back to '), 'sheet')),
     h('span', { class: 'spacer' }),
+    // always in reach (the top bar is sticky): the next choice still to make
+    next ? h('button', {
+      class: 'btn ch-next-choice', type: 'button', 'data-fk': 'next-choice', onclick: nextChoice,
+      title: 'Go to the next choice still to make', 'aria-label': `Next choice (${openCount} still open)`,
+    }, icon('chevron-down'), h('span', { class: 'ch-next-word', 'aria-hidden': 'true' }, 'Next choice'), h('span', { class: 'badge badge-warn', 'aria-hidden': 'true' }, String(openCount))) : null,
     h('span', { class: 'ch-save-state ui text-sm', 'data-save-state': '', role: where === 'top' ? 'status' : null }),
     h('button', { class: 'btn btn-primary', type: 'button', 'data-save-btn': '', 'data-fk': `save-${where}`, onclick: saveChanges }, icon('save'), h('span', { 'data-save-label': '' })));
 }
