@@ -2,7 +2,7 @@
 title: Southern Caspana
 author: Blobberus
 created: '2026-10-26T01:44:33.893Z'
-updated: '2026-12-05T22:24:41.265Z'
+updated: '2026-12-05T22:25:56.153Z'
 images:
   - src: content/media/journal/southern-caspana-900-fantasy-art-medieval-city-odwn.jpg
     caption: Wyvernthor, the Sunset City; capital of Southern Caspana
@@ -37,10 +37,10 @@ The artistic affect has made Caspaners largely peaceful and welcoming to outside
 
 More minor cultural exports such as Caspaner Cuisine: Simmered Pseudodragon and Fried Giant Spiders; Caspaner Weapons: Wyvernicus Wooden Swords and Headless Polearms.
 
-Religion among Caspaners is devout. Most believe in The Almighty. Sub followers worship Wyvan, the God of Wyvernicus and Clef, the Goddess of Music. Low governance and little war has resulted in a proliferation of religious folk who specialize in the study of a small, often minor belief. 
+Religion among Caspaners is devout. Most believe in The Almighty. Sub followers worship Wyvan, the God of Wyvernicus and Clef, the Goddess of Music. Low governance and little war has resulted in a proliferation of religious folk who specialize in the study of a small, often minor deities. 
 
 
 **Current King**: [[Kingdom of Caspernos ]] under King Halstern the Cormyrus
 **People**: Caspaners, Caspernians
-**Demographic**: Humans; Dwarves; Halflings (some); Orcs (some); Elves (some)
+**Demographic**: Humans;; Halflings (some); Orcs (some); Elves (some)
 **Capital**: Wyvernthor, the Sunset City
