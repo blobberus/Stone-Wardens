@@ -7,6 +7,7 @@ import { nameKey } from '../../core/util.js';
 import { VIEW, ABILITIES, listCharacters, listTrash, pathOf, totalLevel } from './data.js';
 import { derive, entryName, pendingChoices } from './bridge.js';
 import { portrait, hpBar, fmt } from './widgets.js';
+import { choiceLabel, inEditOrder } from './choices.js';
 import { TRASH_ROUTE } from './trash.js';
 import { levelsDue } from './xp.js';
 
@@ -65,8 +66,11 @@ function card({ char, sheet }) {
   const cur = char.hp.current == null ? max : Number(char.hp.current);
   const temp = Number(char.hp.temp) || 0;
   const line = [char.species.id ? entryName('species', char.species.id) : null, sheet.classLine || 'No class yet'].filter(Boolean).join(' · ');
-  let pending = 0;
-  try { pending = pendingChoices(char, sheet).length; } catch { pending = 0; }
+  let open = [];
+  try { open = inEditOrder(pendingChoices(char, sheet), char); } catch { open = []; }
+  const pending = open.length;
+  // the badge's tooltip names them, in Edit all's order (the sheet's notice opens each one)
+  const openNames = open.slice(0, 6).map(choiceLabel).join(', ') + (pending > 6 ? ` and ${pending - 6} more` : '');
   let due = 0;
   try { due = levelsDue(char); } catch { due = 0; }
   const dirty = store.isDirty(pathOf(char.id));
@@ -94,7 +98,7 @@ function card({ char, sheet }) {
     })),
     pending || due || dirty || char.conditions.length ? h('div', { class: 'ch-card-foot row' },
       due ? h('span', { class: 'badge badge-ok', title: 'Enough XP for a new level' }, due > 1 ? `Level up · ${due} due` : 'Level up due') : null,
-      pending ? h('span', { class: 'badge badge-warn' }, `${pending} choice${pending === 1 ? '' : 's'} pending`) : null,
+      pending ? h('span', { class: 'badge badge-warn', title: `Still to choose: ${openNames}` }, `${pending} choice${pending === 1 ? '' : 's'} open`) : null,
       char.conditions.length ? h('span', { class: 'badge badge-danger' }, char.conditions.map((c) => entryName('condition', c)).join(', ')) : null,
       dirty ? h('span', { class: 'badge', title: 'Edited on this device; press Save to share' }, 'Unsaved') : null) : null);
 }
