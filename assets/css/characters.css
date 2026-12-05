@@ -798,6 +798,10 @@ details.ch-feat[open] > summary::before { transform: none; }
 .ch-open-more { color: var(--warn); }
 /* the level-up dialog: the same line as a box under the summary */
 .ch-lu-open { border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: var(--radius-sm); }
+.ch-lu-next { margin-right: auto; color: var(--warn); }
+/* a phone's full-width footer: the jump is its icon and count, so Cancel and Apply stay on one row */
+@media (max-width: 759px) { .modal-foot .ch-lu-next { flex: 0 0 auto; margin-right: 0; padding-inline: 10px; } .ch-lu-next-word { display: none; } }
+@media (max-width: 400px) { .ch-lu-apply-open { display: none; } } /* the jump's badge has the count */
 .ch-open-btn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
 .ch-choice:focus { outline: none; }
 .ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
