@@ -361,6 +361,14 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   caster line's Cantrips / Prepared / Spellbook counts including the ticked spells; going over is allowed (red count +
   note, no notice dialog for a shown limit); a spellbook caster's spells past the prepared limit go in unprepared
   unless "Prepare past the limit" is ticked. Off-list / too-high spells still get the "Not a usual pick" notice.
+- Weapon bonuses and masteries (sheet.js `damageView`, `weaponStatsLine`, `weaponBlock`, `masteryToggle`): an attack's
+  damage is its base roll, then each `attack.extras` bonus (features, feats, traits, masteries, magic and worn items;
+  docs/character-model.md "Extra weapon damage") in the bonus color `--ok` (widgets.js `bonusTerm`, `.ch-buff`;
+  dashed = only sometimes, not in the roll, named on a line of its own) with a card naming what grants it on hover /
+  focus / tap (the debuff card's machinery). Shown in the Attacks table, the Favorites roll chips (whose damage roll
+  adds always-on extra dice), under every inventory weapon (Hit · Damage · Mastery; unequipped ones as if wielded
+  alone) and in an owned weapon's modal / Edit dialog. "Mastery: Sap ▾" opens the mastery's rule text in place (a row
+  under the attack; open per character and place for the session, `MASTERY_OPEN`).
 - Favorites: doc field `favorites {items: [inventory uid], skills: [skill id], features: ['<sourceType>:<id>'],
   spells: ['<source group>:<spell id>']}` (spell key per sheet row, `spellFavKey`: `class:wizard:fire-bolt`,
   `feat:magic-initiate:fire-bolt`; pure helpers in `engine-favs.js`, normalized in data.js `normalize`; removing a

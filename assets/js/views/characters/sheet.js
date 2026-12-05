@@ -14,7 +14,7 @@ import {
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
 import { renderChoice, valueNames, currentValue } from './choices.js';
-import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie } from './widgets.js';
+import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
 import { xpMeter, openXpWindow, levelsDue } from './xp.js';
@@ -729,11 +729,104 @@ function selectTab(id, { focus = false } = {}) {
   win.querySelectorAll('[role="tabpanel"]').forEach((p) => { p.hidden = p.dataset.tab !== id; });
 }
 
-/** "+5 to hit" and "1d8+3 Slashing" roll chips for an attack row. */
+/** "+5 to hit" and "1d8+3 Slashing" roll chips for an attack row (bonuses from features in their own color). */
 function attackChips(a, label) {
   return [
     h('button', { class: 'ch-spell-chip ch-spell-hit', type: 'button', title: `Roll to hit with ${label}`, onclick: () => rollToast(`${label} to hit`, a.bonus) }, h('span', { class: 'num' }, fmt(a.bonus)), h('span', { class: 'ch-spell-chip-label' }, 'to hit')),
-    a.damage ? h('button', { class: 'ch-spell-chip ch-spell-dmg', type: 'button', title: 'Roll damage', onclick: () => rollPlain(label, a.damage, a.damageType) }, h('span', { class: 'num' }, `${a.damage} ${prettify(a.damageType || '')}`.trim())) : null];
+    a.damage ? h('button', { class: 'ch-spell-chip ch-spell-dmg', type: 'button', title: 'Roll damage', onclick: () => rollDamage(label, a) },
+      a.extras ? damageView(S.sheet, a, { cond: false, versatile: false }) : h('span', { class: 'num' }, `${a.damage} ${prettify(a.damageType || '')}`.trim())) : null];
+}
+
+// ---------- weapon damage & mastery ----------
+
+/**
+ * An attack's damage: the base roll (die + ability modifier, debuff-aware), then each `attack.extras` bonus in the
+ * bonus color with what grants it on hover: flat and same-type ones, the damage type, dice of another type. Extras that
+ * apply only sometimes (once per turn, while raging…) follow on a line of their own, named; then the two-handed roll.
+ */
+function damageView(s, a, { adjKey = null, cond = true, versatile = true } = {}) {
+  const ex = Array.isArray(a.extras) ? a.extras : [];
+  const always = ex.filter((x) => !x.cond);
+  const base = a.baseDamage ?? a.damage ?? '';
+  const sometimes = cond ? ex.filter((x) => x.cond) : [];
+  const two = versatile && a.versatile;
+  return h('span', { class: 'ch-dmg' },
+    h('span', { class: 'ch-dmg-main' }, adjKey ? adjustedValue(s, adjKey, base) : h('span', { class: 'num' }, String(base)),
+      always.filter((x) => !x.type).map((x) => bonusTerm(x)),
+      a.damageType ? h('span', { class: 'ch-dmg-type' }, prettify(a.damageType)) : null,
+      always.filter((x) => x.type).map((x) => bonusTerm(x))),
+    sometimes.length ? h('span', { class: 'ch-dmg-if' }, sometimes.map((x) => bonusTerm(x, { named: true }))) : null,
+    two ? h('span', { class: 'ch-dmg-two' }, 'Two-handed: ', h('span', { class: 'num' }, String(a.versatileBase ?? a.versatile)),
+      always.filter((x) => !x.oneHanded && !x.dice && !x.type).map((x) => bonusTerm(x))) : null);
+}
+
+/** Roll an attack's damage into a toast: the roll with its flat bonuses, plus each always-on extra die (Radiant Strikes…). */
+function rollDamage(label, a) {
+  const r = rollDice(String(a.damage).replace('−', '-'));
+  if (!r) { rollPlain(label, a.damage, a.damageType); return; }
+  let total = r.total;
+  const parts = [`${r.dice}${r.bonus ? ` ${r.bonus < 0 ? '−' : '+'} ${Math.abs(r.bonus)}` : ''} (${r.rolls.join(', ')})${a.damageType ? ` ${prettify(a.damageType)}` : ''}`];
+  for (const x of (a.extras || []).filter((e) => !e.cond && e.dice)) {
+    const e = rollDice(x.dice);
+    if (!e) continue;
+    total += e.total;
+    parts.push(`${x.dice} (${e.rolls.join(', ')})${x.type ? ` ${prettify(x.type)}` : ''} from ${x.label}`);
+  }
+  toast(`${label}: ${parts.join(' + ')} = ${total}`, { type: 'info', timeout: 6000 });
+}
+
+// Open mastery texts, `${character}:${place}:${uid}` (place: inv | atk), kept for the session.
+const MASTERY_OPEN = new Set();
+const masteryKey = (place, uid) => `${S.id}:${place}:${uid}`;
+
+/** "Mastery: Sap ▾" button that shows the mastery's rule text in place (masteryText). badge: just the name, as a badge. */
+function masteryToggle(m, place, uid, { badge = false } = {}) {
+  const key = masteryKey(place, uid);
+  const name = m.name || prettify(m.id);
+  return h('button', {
+    class: ['ch-mastery-btn', badge && 'badge badge-accent'], type: 'button', 'aria-expanded': String(MASTERY_OPEN.has(key)),
+    'data-mastery': key, 'data-fk': `mastery-${place}-${uid}${badge ? '-b' : ''}`, title: `What ${name} does`, onclick: () => toggleMastery(key),
+  }, badge ? null : h('span', { class: 'ch-mastery-k' }, 'Mastery: '), name, icon('chevron-down', 12));
+}
+
+/** The mastery's rule text, shown while its toggle is open. */
+function masteryText(m, place, uid) {
+  const key = masteryKey(place, uid);
+  return h('div', { class: 'ch-mastery-text', 'data-mastery-panel': key, hidden: !MASTERY_OPEN.has(key) },
+    h('strong', null, `${m.name || prettify(m.id)}. `), m.description ? mdInline(m.description) : 'No description.');
+}
+
+function toggleMastery(key) {
+  const open = !MASTERY_OPEN.has(key);
+  if (open) MASTERY_OPEN.add(key); else MASTERY_OPEN.delete(key);
+  const sel = CSS.escape(key);
+  S.root?.querySelectorAll(`[data-mastery="${sel}"]`).forEach((b) => b.setAttribute('aria-expanded', String(open)));
+  S.root?.querySelectorAll(`[data-mastery-panel="${sel}"]`).forEach((el) => { el.hidden = !open; });
+}
+
+/** Under an inventory weapon's name: Hit, Damage (extras in the bonus color) and its mastery, which opens its rule text. */
+function weaponStatsLine(s, it, ws) {
+  const k = it.equipped ? it.uid : null; // equipped ones carry their debuffs (sheet.adjust)
+  return [
+    h('div', { class: ['ch-inv-stats', ws.unequipped && 'is-unequipped'], title: ws.unequipped ? 'Not equipped: as if you wielded it on its own' : null },
+      h('span', { class: 'ch-inv-stat' }, h('span', { class: 'ch-inv-stat-k' }, 'Hit'), k ? adjustedValue(s, `attack:${k}`, fmt(ws.bonus)) : h('span', { class: 'num' }, fmt(ws.bonus))),
+      h('span', { class: 'ch-inv-stat ch-inv-stat-dmg' }, h('span', { class: 'ch-inv-stat-k' }, 'Damage'), damageView(s, ws, { adjKey: k ? `damage:${k}` : null })),
+      ws.mastery ? masteryToggle(ws.mastery, 'inv', it.uid) : null),
+    ws.mastery ? masteryText(ws.mastery, 'inv', it.uid) : null];
+}
+
+/** An owned weapon's modal: hit and damage for this character (extras with their sources) and its mastery spelled out. */
+function weaponBlock(it) {
+  const s = S.sheet;
+  const ws = it && s?.weaponStats?.[it.uid];
+  if (!ws) return null;
+  return h('div', { class: 'ch-wpn-block' },
+    h('div', { class: 'ch-wpn-head ui text-sm' }, h('strong', null, S.char?.name || 'You'), h('span', { class: 'muted' }, ws.unequipped ? ' · not equipped: as if wielded on its own' : ' · equipped')),
+    h('dl', { class: 'ch-wpn-stats' },
+      h('div', null, h('dt', null, 'Hit'), h('dd', null, h('span', { class: 'num' }, fmt(ws.bonus)))),
+      h('div', null, h('dt', null, 'Damage'), h('dd', null, damageView(s, ws))),
+      ws.mastery ? h('div', { class: 'ch-wpn-mastery' }, h('dt', null, 'Mastery'), h('dd', null, h('strong', null, `${ws.mastery.name || prettify(ws.mastery.id)}. `), mdInline(ws.mastery.description || ''))) : null),
+    (ws.extras || []).length ? h('p', { class: 'faint ui text-xs ch-wpn-hint' }, isTouch() ? 'Tap a colored bonus to see what grants it.' : 'Hover a colored bonus to see what grants it.') : null);
 }
 
 /**
@@ -811,19 +904,23 @@ function attacks(c, s) {
       const notesText = Array.isArray(a.notes) ? a.notes.join(' · ') : a.notes || '';
       const masteryTitle = m ? plain(m.description) || null : null;
       // a narrow window (iPad portrait, phones) drops the last three columns and lists them under the name
-      const more = [range ? h('span', null, range) : null, m ? h('span', { title: masteryTitle }, `Mastery: ${m.name || prettify(m.id)}`) : null,
+      const more = [range ? h('span', null, range) : null, m && a.uid ? masteryToggle(m, 'atk', a.uid) : m ? h('span', { title: masteryTitle }, `Mastery: ${m.name || prettify(m.id)}`) : null,
         notesText ? h('span', { class: a.proficient === false ? 'danger-text' : null }, notesText) : null].filter(Boolean);
-      return h('tr', { 'data-stat': a.uid || (a.unarmed ? 'unarmed' : null), class: a.proficient === false ? 'is-unproficient' : null },
+      const row = h('tr', { 'data-stat': a.uid || (a.unarmed ? 'unarmed' : null), class: a.proficient === false ? 'is-unproficient' : null },
         h('td', { class: 'cell-name' }, a.uid && favs.has(a.uid) ? favMark() : null,
           entry ? h('button', { class: 'ch-link-btn', type: 'button', onclick: () => entryInfo(entry, { item }) }, a.name) : a.name,
           a.properties?.length ? h('div', { class: 'ch-props' }, a.properties.map((p, pi) => h('span', { class: 'ch-prop', title: plain(propertyInfo(p)?.description, 300) || null }, a.propertyNames?.[pi] || prettify(p)))) : null,
           more.length ? h('div', { class: 'ch-atk-more' }, more) : null),
         h('td', { class: 'num' }, h('button', { class: 'ch-link-btn num ch-bonus', type: 'button', onclick: () => rollToast(`${a.name} to hit`, a.bonus) },
           h('span', { class: 'sr-only' }, `Roll to hit with ${a.name} `), adjustedValue(s, `attack:${a.uid || (a.unarmed ? 'unarmed' : '')}`, typeof a.bonus === 'number' ? fmt(a.bonus) : String(a.bonus ?? '')))),
-        h('td', null, adjustedValue(s, `damage:${a.uid || (a.unarmed ? 'unarmed' : '')}`, a.damage || ''), a.damageType ? ` ${prettify(a.damageType)}` : '', a.versatile ? h('div', { class: 'cell-muted text-xs ui' }, `Two-handed: ${a.versatile}`) : null),
+        h('td', { class: 'ch-atk-dmg' }, damageView(s, a, { adjKey: `damage:${a.uid || (a.unarmed ? 'unarmed' : '')}` })),
         h('td', { class: 'cell-muted ch-atk-col' }, range),
-        h('td', { class: 'ch-atk-col' }, m ? h('span', { class: 'badge badge-accent', title: masteryTitle }, m.name || prettify(m.id)) : h('span', { class: 'faint' }, '—')),
+        h('td', { class: 'ch-atk-col' }, m && a.uid ? masteryToggle(m, 'atk', a.uid, { badge: true }) : m ? h('span', { class: 'badge badge-accent', title: masteryTitle }, m.name || prettify(m.id)) : h('span', { class: 'faint' }, '—')),
         h('td', { class: ['cell-muted', 'ch-atk-col', a.proficient === false && 'danger-text'] }, notesText));
+      // the mastery's rule text, opened from its name (a row of its own under the attack)
+      const panel = m && a.uid ? h('tr', { class: 'ch-mastery-row', 'data-mastery-panel': masteryKey('atk', a.uid), hidden: !MASTERY_OPEN.has(masteryKey('atk', a.uid)) },
+        h('td', { colspan: 6 }, h('div', { class: 'ch-mastery-text' }, h('strong', null, `${m.name || prettify(m.id)}. `), m.description ? mdInline(m.description) : 'No description.'))) : null;
+      return [row, panel];
     })))) : null,
   !rows.some((a) => a.uid) ? h('p', { class: 'muted ui text-sm' }, 'Add a weapon and tick “Equipped” in the inventory to list its attack here.') : null);
 }
@@ -1620,7 +1717,7 @@ function entryInfo(entry, opts = {}) {
   return openModal({
     title: entry.name, wide: true,
     body: h('div', { class: 'ch-entry-info' }, it ? favRow('items', it.uid, it.name || entry.name) : sp ? favRow('spells', spKey, sp.name || entry.name) : null,
-      fitBlock(entry, opts), renderEntry(entry)),
+      it ? weaponBlock(it) : null, fitBlock(entry, opts), renderEntry(entry)),
     actions: [{ label: 'Close', kind: 'ghost' }],
   });
 }
@@ -1700,6 +1797,7 @@ function inventory(c, s) {
           e ? h('button', { class: 'ch-link-btn', type: 'button', onclick: () => entryInfo(e, { item: it }) }, it.name || e.name) : (it.name || prettify(it.ref)),
           h('span', { class: 'ch-inv-kind' }, [e ? entryKindLabel(e) : prettify(it.kind), e?.origin === 'custom' ? 'custom' : ''].filter(Boolean).join(' · '),
             weight ? h('span', { class: 'ch-inv-wt-in' }, ` · ${round(weight)} lb`) : null),
+          s.weaponStats?.[it.uid] ? weaponStatsLine(s, it, s.weaponStats[it.uid]) : null,
           it.notes ? h('div', { class: 'ch-inv-notes' }, mdInline(it.notes)) : null),
         h('td', { class: 'num' }, numberInput(it.qty, (v) => mutate((y) => { const t = y.inventory.find((x) => x.uid === it.uid); if (t) t.qty = Math.max(0, v ?? 0); }), { class: 'input input-sm ch-w-num', min: 0, 'aria-label': `Quantity of ${it.name}`, 'data-fk': `qty-${it.uid}` })),
         h('td', { class: 'num cell-muted ch-inv-wt' }, weight ? `${round(weight)} lb` : '—'),
@@ -1745,6 +1843,7 @@ function editItem(it) {
         it.kind === 'magic-item' || it.kind === 'gear' ? checkbox(draft.custom.attunement, (v) => { draft.custom.attunement = v || undefined; }, 'Requires attunement') : null),
       overrides.length ? h('div', null, h('h4', { class: 'ch-mini-head' }, 'Stat overrides for this copy'), h('div', { class: 'field-grid' }, overrides)) : null,
       field('Notes', notes, 'Markdown; [[links]] work.'),
+      weaponBlock(it),
       e ? fitBlock(e, { item: it }) : null,
       e ? h('details', null, h('summary', { class: 'ui text-sm' }, 'Library entry'), entryModalBody(e)) : null),
     actions: [

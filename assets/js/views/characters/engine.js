@@ -106,7 +106,7 @@ function fallbackSheet(char, error) {
     speed: { walk: 30 }, hpMax: 0, hp: { current: 0, temp: 0, max: 0 }, hitDice: [], size: 'Medium', senses: '', sensesList: [], darkvision: null,
     languages: [], languageNames: [], resistances: [], proficiencies: { armor: [], weapons: [], tools: [], saves: [], skills: [], expertise: [] },
     features: [], resources: [], spellcasting: [], slots: [0, 0, 0, 0, 0, 0, 0, 0, 0], slotsUsed: [0, 0, 0, 0, 0, 0, 0, 0, 0], casterLevel: 0,
-    pact: null, spells: [], innate: [], attacks: [], weaponMasteries: [], armorWorn: null, shield: null,
+    pact: null, spells: [], innate: [], attacks: [], weaponStats: {}, weaponMasteries: [], armorWorn: null, shield: null,
     encumbrance: { carried: 0, capacity: abilities.str.score * 15, encumbered: false, dragLiftPush: abilities.str.score * 30, coins: 0 },
     items: [], heroicInspirationOnLongRest: false, exhaustion: 0, choices: [], pending: [],
     warnings: [`Rules engine error: ${error?.message || error}`],

@@ -568,6 +568,60 @@ section('Favorites (engine-favs.js)');
 }
 
 // ------------------------------------------------------------------------------------------------
+section('Extra weapon damage (attack.extras, weaponStats)');
+{
+  const ab = { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 };
+  const ex = (a, key) => a?.extras.find((x) => x.key === key);
+  const duel = E.derive(char({
+    baseAbilities: ab, classes: [{ id: 'fighter', level: 5 }],
+    choices: { 'fighter-fighting-style@fighter:1': 'dueling', 'fighter-weapon-mastery@fighter:1': ['longsword', 'greatsword', 'handaxe'], 'fighter-ability-score-improvement@fighter:4': { feat: 'great-weapon-master', asi: { str: 1 } } },
+    inventory: [inv('ls', 'weapon', 'longsword'), inv('b', 'armor', 'shield'), inv('gs', 'weapon', 'greatsword', { equipped: false }), inv('ha', 'weapon', 'handaxe', { equipped: false })],
+  }), rules);
+  const ls = duel.attacks.find((a) => a.uid === 'ls');
+  eq('dueling: base, total, versatile without it', [ls.baseDamage, ls.damage, ls.versatileBase, ls.versatile], ['1d8+3', '1d8+5', '1d10+3', '1d10+3']);
+  eq('dueling extra: label, source, added', [ex(ls, 'dueling')?.text, ex(ls, 'dueling')?.label, ex(ls, 'dueling')?.source, ex(ls, 'dueling')?.cond, ex(ls, 'dueling')?.oneHanded], ['+2', 'Dueling', 'Fighting Style (Fighter 1)', false, true]);
+  check('unequipped weapons in weaponStats, equipped = the attack', duel.weaponStats.ls === ls && duel.weaponStats.gs?.unequipped && duel.weaponStats.ha?.unequipped && !duel.attacks.some((a) => a.uid === 'gs'));
+  const gs = duel.weaponStats.gs;
+  eq('Great Weapon Master: +PB on a Heavy weapon, added', [gs.baseDamage, gs.damage, ex(gs, 'great-weapon-master')?.amount, ex(gs, 'great-weapon-master')?.source], ['2d6+3', '2d6+6', 3, 'Feat (Fighter 4)']);
+  check('no Dueling on a two-handed weapon, no GWM on a light one', !ex(gs, 'dueling') && !ex(duel.weaponStats.ha, 'great-weapon-master') && !!ex(duel.weaponStats.ha, 'dueling'));
+  eq('Graze mastery: ability modifier on a miss (not added)', [ex(gs, 'mastery:graze')?.text, ex(gs, 'mastery:graze')?.cond, gs.damage], ['3 on a miss', true, '2d6+6']);
+  check('no extras on the Unarmed Strike from weapon-only features', duel.attacks.find((a) => a.unarmed).extras.length === 0);
+
+  const rogue = E.derive(char({ baseAbilities: { ...ab, dex: 17 }, classes: [{ id: 'rogue', level: 5 }], inventory: [inv('r', 'weapon', 'rapier'), inv('sb', 'weapon', 'shortbow', { equipped: false }), inv('cl', 'weapon', 'club', { equipped: false })] }), rules);
+  const sa = ex(rogue.weaponStats.r, 'rogue-sneak-attack');
+  eq('Sneak Attack: 3d6 on a finesse weapon, not in the roll', [sa?.dice, sa?.text, sa?.cond, sa?.source, rogue.weaponStats.r.damage], ['3d6', '+3d6', true, 'Rogue 1 · class feature', '1d8+3']);
+  check('Sneak Attack on a ranged weapon, not on a club', !!ex(rogue.weaponStats.sb, 'rogue-sneak-attack') && !ex(rogue.weaponStats.cl, 'rogue-sneak-attack'));
+
+  const barb = E.derive(char({ baseAbilities: ab, classes: [{ id: 'barbarian', level: 17, subclass: 'path-of-the-berserker' }], inventory: [inv('ga', 'weapon', 'greataxe'), inv('dg', 'weapon', 'dagger', { equipped: false })] }), rules);
+  const ga = barb.weaponStats.ga;
+  eq('Rage Damage +4 (Strength attacks, while raging)', [ex(ga, 'barbarian-rage')?.amount, ex(ga, 'barbarian-rage')?.cond, ga.damage], [4, true, '1d12+3']);
+  eq('Improved Brutal Strike upgrades Brutal Strike to 2d10', [ex(ga, 'barbarian-brutal-strike')?.dice, /Improved Brutal Strike/.test(ex(ga, 'barbarian-brutal-strike')?.source)], ['2d10', true]);
+  eq('Frenzy: Rage Damage bonus in d6s', ex(ga, 'berserker-frenzy')?.dice, '4d6');
+  check('Rage on the Unarmed Strike too; not on a DEX dagger', !!ex(barb.attacks.find((a) => a.unarmed), 'barbarian-rage') && !ex(E.derive(char({ baseAbilities: { ...ab, dex: 18 }, classes: [{ id: 'barbarian', level: 2 }], inventory: [inv('dg', 'weapon', 'dagger')] }), rules).weaponStats.dg, 'barbarian-rage'));
+
+  const pal = E.derive(char({
+    baseAbilities: ab, classes: [{ id: 'paladin', level: 11 }], choices: { 'paladin-fighting-style@paladin:2': 'dueling' },
+    inventory: [inv('ls', 'weapon', 'longsword'), inv('lb', 'weapon', 'longbow', { equipped: false }), inv('ft', 'magic-item', 'flame-tongue', { custom: { base: 'longsword' }, equipped: false }), inv('w1', 'magic-item', 'weapon-1', { custom: { base: 'longsword' }, equipped: false })],
+  }), rules);
+  const rs = ex(pal.weaponStats.ls, 'paladin-radiant-strikes');
+  eq('Radiant Strikes: +1d8 radiant every melee hit', [rs?.text, rs?.type, rs?.cond], ['+1d8', 'radiant', false]);
+  check('Radiant Strikes: not on a longbow, on the Unarmed Strike', !ex(pal.weaponStats.lb, 'paladin-radiant-strikes') && !!ex(pal.attacks.find((a) => a.unarmed), 'paladin-radiant-strikes'));
+  const w1 = pal.weaponStats.w1;
+  eq('+1 weapon: magic bonus as its own extra', [w1.baseDamage, w1.damage, w1.versatile, ex(w1, 'item')?.label, ex(w1, 'item')?.amount], ['1d8+3', '1d8+6', '1d10+4', 'Magic weapon', 1]);
+  eq('Flame Tongue: +2d6 fire while ablaze', [ex(pal.weaponStats.ft, 'magic:flame-tongue')?.text, ex(pal.weaponStats.ft, 'magic:flame-tongue')?.type, ex(pal.weaponStats.ft, 'magic:flame-tongue')?.cond], ['+2d6', 'fire', true]);
+  const fb = (attuned) => ex(E.derive(char({ baseAbilities: ab, classes: [{ id: 'fighter', level: 1 }], inventory: [inv('fb', 'magic-item', 'frost-brand', { custom: { base: 'longsword' }, attuned })] }), rules).weaponStats.fb, 'magic:frost-brand');
+  eq('Frost Brand: every hit once attuned, "once you attune" before', [fb(true)?.cond, fb(false)?.cond, /^Once you attune/.test(fb(false)?.when), fb(true)?.text], [false, true, true, '+1d6']);
+
+  const cl = E.derive(char({ baseAbilities: ab, classes: [{ id: 'cleric', level: 14 }], choices: { 'cleric-blessed-strikes@cleric:7': 'divine-strike' }, inventory: [inv('m', 'weapon', 'mace')] }), rules);
+  eq('Divine Strike option, improved at 14', [ex(cl.weaponStats.m, 'divine-strike')?.dice, ex(cl.weaponStats.m, 'divine-strike')?.source], ['2d8', 'Cleric 7 · Blessed Strikes option (Improved Blessed Strikes)']);
+  const rg = (attuned) => E.derive(char({ baseAbilities: ab, classes: [{ id: 'ranger', level: 3, subclass: 'hunter' }], choices: { 'hunter-hunters-prey@ranger:3': 'colossus-slayer' }, inventory: [inv('lb', 'weapon', 'longbow'), inv('br', 'magic-item', 'bracers-of-archery', { attuned })] }), rules).weaponStats.lb;
+  eq('Bracers of Archery +2 on a longbow once attuned', [rg(false).damage, rg(true).damage, ex(rg(true), 'worn:bracers-of-archery')?.source], ['1d8+2', '1d8+4', 'Worn item']);
+  check('Colossus Slayer option', ex(rg(true), 'colossus-slayer')?.dice === '1d8');
+  const mods = E.derive(char({ baseAbilities: ab, classes: [{ id: 'fighter', level: 1 }], inventory: [inv('ls', 'weapon', 'longsword'), inv('k', 'magic-item', 'bag-of-holding', { name: 'Lucky Charm', custom: { modifiers: { damage: 1 } } })] }), rules);
+  eq('positive damage modifier: an extra on every attack', [mods.weaponStats.ls.damage, ex(mods.weaponStats.ls, 'mod:Lucky Charm')?.amount, mods.attacks.find((a) => a.unarmed).damage], ['1d8+4', 1, '5']);
+}
+
+// ------------------------------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.log(`  FAIL ${f}`);

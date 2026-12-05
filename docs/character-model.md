@@ -167,11 +167,22 @@ Also produced (additive): `classes:[{id,name,level,subclass,subclassName,hitDie,
 `casterLevel`, `pact.used`, `slotsUsed`, `spells:[{id,name,level,class,prepared,always,innate,source,record}]` (all known
 spells incl. always-prepared, feat and species spells), `innate:[{source, ability, dc, attack, spells}]`,
 `attacks[].{ability, proficient, propertyNames, magicBonus, unarmed}`, `weaponMasteries`, `items` (resolved inventory),
+`attacks[].{baseDamage, versatileBase, extras}` + `weaponStats:{[uid]: attack}` (every weapon in the pack: equipped =
+its `attacks` entry, others `unequipped:true`, numbers as if wielded on its own; see "Extra weapon damage" below),
 `choices` (all), `nextLevelXp`, `heroicInspirationOnLongRest`. All ids are ids (use rules lookups for names).
 
 **Proficiency detail & debuffs** (`engine-derive.js` + `engine-adjust.js`):
 - `abilities[a].check` = the ability-check bonus (mod + `checks` modifiers + Exhaustion); `attacks[].damageBonus`
   = the number added to the damage dice.
+- **Extra weapon damage** (`engine-known.js` `WEAPON_DAMAGE` by feature / option / feat / trait id, `ITEM_WEAPON_DAMAGE`
+  by magic item id, `WORN_WEAPON_DAMAGE` for worn items such as Bracers of Archery): `attacks[].extras =
+  [{key, label, source, amount|null, dice|null, text, type|null, cond, when, oneHanded?, miss?}]`. `baseDamage` = die +
+  ability modifier (+ penalties); every extra without `cond` (Dueling, Great Weapon Master, a +N weapon's bonus,
+  positive `damage` modifiers, Radiant Strikes' 1d8…) is in `damage` (flat ones) and the sheet's damage roll (dice
+  ones); `cond` extras (Sneak Attack, Rage Damage, Divine Strike, Flame Tongue while ablaze, Graze on a miss, a magic
+  weapon's property before attunement…) are listed, not added. `source` reads "Rogue 1 · class feature", "Fighting
+  Style (Fighter 1)", "Feat (Fighter 4)", "Species trait: Goblin", "Worn item". `oneHanded` (Dueling) stays out of
+  `versatile`. The sheet draws each in the bonus color with a card naming its source (widgets.js `bonusTerm`).
 - `proficiencyInfo = { skills: {[id]: {state, rules, base, override, sources:[{label, level, extra?}]}},
   saves: {[abil]: {state, rules, base, override, sources:[{label, extra?}]}} }` — skill levels are
   `'none'|'proficient'|'expertise'`, saves booleans. `rules` = class/background/species/feats/choices only, `base` = +

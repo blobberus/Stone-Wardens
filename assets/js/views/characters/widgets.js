@@ -6,7 +6,7 @@ import { renderInto, renderInline } from '../../core/markdown.js';
 import { store } from '../../core/store.js';
 import { fmtMod, clone, slugify } from '../../core/util.js';
 import { saveSoon, majorSaveOn } from '../../core/saving.js';
-import { ABILITIES, PORTRAIT_DIR, DEFAULT_ACCENT, initials, shortId, pathOf } from './data.js';
+import { ABILITIES, PORTRAIT_DIR, DEFAULT_ACCENT, initials, shortId, pathOf, prettify } from './data.js';
 import { renderEntry, skillList, damageTypes } from './bridge.js';
 
 export const fmt = (n) => fmtMod(Number(n) || 0);
@@ -104,13 +104,24 @@ function hideAdj(el) {
   if (adjCard.el) adjCard.el.hidden = true;
 }
 
+/** Card of a bonus term (attack.extras): what it is, where it comes from, when it applies, whether it is in the roll. */
+function tipBody(x) {
+  const what = `${x.text}${x.type ? ` ${prettify(x.type)}` : ''}`;
+  return [
+    h('div', { class: 'ch-adj-title' }, x.label, ' ', h('span', { class: 'num ch-tip-amt' }, what)),
+    x.source ? h('div', { class: 'ch-tip-src' }, x.source) : null,
+    x.when ? h('div', { class: 'ch-tip-when' }, x.when) : null,
+    h('div', { class: 'ch-tip-foot' }, x.miss ? 'Dealt when the attack misses.' : x.cond ? 'Not in the damage roll: add it when it applies.' : 'Included in the damage roll.'),
+  ];
+}
+
 function showAdj(el, via = 'pointer') {
   const a = el?._adj;
-  if (!a || !el.isConnected) return;
+  if (!(a || el?._tip) || !el.isConnected) return;
   adjCard.via = via;
   if (!adjCard.el || !adjCard.el.isConnected) adjCard.el = overlayRoot().appendChild(h('div', { class: 'ch-adj-card', role: 'tooltip', hidden: true }));
   const card = adjCard.el;
-  card.replaceChildren(...adjBody(a).filter(Boolean));
+  card.replaceChildren(...(el._tip ? tipBody(el._tip) : adjBody(a)).filter(Boolean));
   card.hidden = false;
   adjCard.target = el;
   const r = el.getBoundingClientRect();
@@ -131,7 +142,7 @@ function wireAdj() {
   document.addEventListener('focusin', (e) => {
     const t = e.target;
     if (!(t instanceof Element) || !t.matches(':focus-visible')) return;
-    const el = t.closest('.ch-adj') || t.querySelector?.('.ch-adj');
+    const el = t.closest('.ch-adj, .ch-buff') || t.querySelector?.('.ch-adj, .ch-buff');
     if (el) showAdj(el, 'focus');
   });
   document.addEventListener('focusout', (e) => { if (adjCard.target && e.target instanceof Element && (e.target === adjCard.target || e.target.contains(adjCard.target))) hideAdj(); });
@@ -162,6 +173,11 @@ export function adjustedValue(sheet, key, text, { className } = {}) {
     changed ? null : h('span', { class: 'ch-adj-mark', 'aria-hidden': 'true' }),
     h('span', { class: 'sr-only' }, changed ? ` (normally ${fmtAdj(a.base, a.format)}: ${said})` : ` (${said})`));
   el._adj = a;
+  return wireCard(el);
+}
+
+/** Hover / focus / tap behavior of a value with a card (debuffed value, bonus term). */
+function wireCard(el) {
   wireAdj();
   el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') showAdj(el); });
   el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hideAdj(el); });
@@ -172,6 +188,20 @@ export function adjustedValue(sheet, key, text, { className } = {}) {
     if (adjCard.target && !adjCard.target.isConnected) hideAdj();
   });
   return el;
+}
+
+/**
+ * A bonus added to a stat by a feature, feat, trait, mastery or item (an `attack.extras` entry {key, label, source,
+ * text, type, cond, when}): drawn in the bonus color (`.ch-buff`; `.is-cond` = only sometimes, not in the roll), with a
+ * card naming what grants it while hovered or focused (tap on touch). named: the label follows the number.
+ */
+export function bonusTerm(x, { named = false, className } = {}) {
+  const what = `${x.text}${x.type ? ` ${prettify(x.type)}` : ''}`;
+  const el = h('span', { class: ['ch-buff', x.cond && 'is-cond', className], tabindex: '0', 'data-buff': x.key },
+    what, named ? h('span', { class: 'ch-buff-name' }, ` ${x.label}`) : null,
+    h('span', { class: 'sr-only' }, ` (${named ? '' : `${x.label}, `}${x.source || ''}${x.cond ? '; when it applies' : ''})`));
+  el._tip = x;
+  return wireCard(el);
 }
 
 // ---------- highlight color & proficiency marks ----------

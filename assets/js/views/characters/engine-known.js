@@ -4,7 +4,7 @@
 //   hpPerClassLevel (per level of the granting class)  hpMax  speed  speedUnlessHeavy  initiativePB
 //   initiativeAbility  unarmoredAC:{base, abilities:[…], shield:bool, label}  acInArmor  acHeavyArmor
 //   acUnarmoredNoShield  abilityBonus:{abil:n} + abilityMax  abilitySet:{abil:n}  jackOfAllTrades
-//   rangedAttack  duelingDamage  mediumMaxDex  unarmed:{damage, label}  carryMultiplier
+//   rangedAttack  mediumMaxDex  unarmed:{damage, label}  carryMultiplier  (extra weapon damage: WEAPON_DAMAGE below)
 //   saveFromAbilityIncrease  saveBonusAbility:{ability, min}  optionResistance  choiceResistance
 //   skillBonusAbility:{skillId: abil}  heroicInspirationOnLongRest  choice (an extra Choice def)
 import { ABILITY_BY_WORD, toNum } from './engine-util.js';
@@ -52,7 +52,6 @@ export const KNOWN = {
   'boon-of-energy-resistance': { choiceResistance: true },
   defense: { acInArmor: 1 },
   archery: { rangedAttack: 2 },
-  dueling: { duelingDamage: 2 },
   'medium-armor-master': { mediumMaxDex: 3 },
   resilient: { saveFromAbilityIncrease: true },
   'tavern-brawler': { unarmed: { damage: '1d4', label: 'Tavern Brawler' } },
@@ -66,6 +65,77 @@ export const KNOWN = {
 export const KNOWN_OPTIONS = {
   'cleric-divine-order:thaumaturge': { skillBonusAbility: { arcana: 'wis', religion: 'wis' } },
   'druid-primal-order:magician': { skillBonusAbility: { arcana: 'wis', nature: 'wis' } },
+};
+
+// ----- extra weapon damage -----------------------------------------------------------------------
+// Features, chosen options (by option id), feats and species traits that add damage to attacks. derive() lists them per
+// attack (`attack.extras`, engine-derive.js `attackExtras`); the sheet draws each in its own color with its source.
+//   amount (flat) | dice | counter (class counter of the granting class: a number -> flat, dice text -> dice)
+//   | counterDice + die (counter n -> "nd6") | pb (+Proficiency Bonus) | classLevel (+level of the granting class)
+//   | text (shown as is, nothing to add)   scale {classLevel: dice} (dice from that class level on)
+//   type: damage type text (none = the weapon's)
+//   on: 'weapon' (default: weapon attacks) | 'melee' (melee weapons and Unarmed Strikes) | 'str' (Strength attacks, weapon
+//   or unarmed) | 'finesse-ranged' | 'heavy' | 'dueling' (a one-handed melee weapon and no other weapon) | 'any' (every attack)
+//   cond: only sometimes (once per turn, while raging…): shown, not added to the damage roll. when: the rule in short.
+//   upgrade: the extra (key) this one improves; its dice replace the old ones.
+export const WEAPON_DAMAGE = {
+  // ----- fighting styles and feats
+  dueling: { amount: 2, on: 'dueling', when: 'While you hold a Melee weapon in one hand and no other weapon' },
+  'great-weapon-master': { pb: true, on: 'heavy', when: 'Hits with a Heavy weapon as part of the Attack action on your turn' },
+  charger: { dice: '1d8', on: 'melee', cond: true, when: 'Once per turn, after moving 10+ feet straight toward the target (or push it 10 feet instead)' },
+  // ----- class features (SRD 5.2)
+  'barbarian-rage': { label: 'Rage Damage', counter: 'rage_damage_bonus', on: 'str', cond: true, when: 'While your Rage is active, on attacks that use Strength' },
+  'barbarian-brutal-strike': { dice: '1d10', on: 'str', cond: true, when: 'Forgo Advantage from Reckless Attack on one Strength attack, plus a Brutal Strike effect' },
+  'barbarian-improved-brutal-strike-2': { upgrade: 'barbarian-brutal-strike', dice: '2d10' },
+  'rogue-sneak-attack': { counter: 'sneak_attack', on: 'finesse-ranged', cond: true, when: 'Once per turn, with Advantage on the attack or an ally within 5 feet of the target (and no Disadvantage)' },
+  'paladin-radiant-strikes': { dice: '1d8', type: 'radiant', on: 'melee', when: 'Every hit with a Melee weapon or an Unarmed Strike' },
+  'divine-strike': { dice: '1d8', type: 'necrotic or radiant', cond: true, when: 'Once on each of your turns, on a weapon hit' },
+  'cleric-improved-blessed-strikes': { upgrade: 'divine-strike', dice: '2d8' },
+  'primal-strike': { dice: '1d8', type: 'cold, fire, lightning or thunder', cond: true, when: 'Once on each of your turns, on a weapon hit' },
+  'druid-improved-elemental-fury': { upgrade: 'primal-strike', dice: '2d8' },
+  'colossus-slayer': { dice: '1d8', cond: true, when: 'Once per turn, if the target is missing any of its Hit Points' },
+  'berserker-frenzy': { counterDice: 'rage_damage_bonus', die: 'd6', on: 'str', cond: true, when: 'Reckless Attack while raging: the first target you hit on your turn with a Strength attack' },
+  lifedrinker: { dice: '1d6', type: 'necrotic, psychic or radiant', cond: true, when: 'Once per turn, on a hit with your pact weapon' },
+  // ----- stub subclass features
+  'twilight-domain-divine-strike': { dice: '1d8', scale: { 14: '2d8' }, type: 'radiant', cond: true, when: 'Once per turn, on a weapon hit' },
+  'forge-domain-divine-strike': { dice: '1d8', scale: { 14: '2d8' }, type: 'fire', cond: true, when: 'Once per turn, on a weapon hit' },
+  'order-domain-divine-strike': { dice: '1d8', scale: { 14: '2d8' }, type: 'psychic', cond: true, when: 'Once per turn, on a weapon hit' },
+  'fey-wanderer-dreadful-strikes': { dice: '1d4', scale: { 11: '1d6' }, type: 'psychic', cond: true, when: 'Once per turn, on a weapon hit' },
+  'gloom-stalker-dread-ambusher': { label: 'Dreadful Strike', dice: '2d6', type: 'psychic', cond: true, when: 'A few times per Long Rest, once per turn, on a weapon hit' },
+  'monster-slayer-slayers-prey': { dice: '1d6', cond: true, when: 'Your first hit each turn on the creature you marked' },
+  'rune-knight-giants-might': { dice: '1d6', cond: true, when: "Once per turn while Giant's Might lasts" },
+  'rune-knight-great-stature': { upgrade: 'rune-knight-giants-might', dice: '1d8' },
+  'rune-knight-runic-juggernaut': { upgrade: 'rune-knight-giants-might', dice: '1d10' },
+  'the-hexblade-hexblades-curse': { pb: true, on: 'any', cond: true, when: "Against the target of your Hexblade's Curse" },
+  'the-genie-genies-vessel': { label: "Genie's Wrath", pb: true, on: 'any', cond: true, when: "Once per turn, damage of your genie's type" },
+  'assassin-assassinate': { classLevel: true, on: 'finesse-ranged', cond: true, when: "First round: Sneak Attack against a creature that hasn't taken a turn yet" },
+  // ----- species traits
+  'goblin-fury-of-the-small': { pb: true, on: 'any', cond: true, when: 'Once per turn against a creature larger than you (uses per Long Rest)' },
+  'bugbear-surprise-attack': { dice: '2d6', on: 'any', cond: true, when: "Against a creature that hasn't taken a turn yet in this combat" },
+  'aasimar-celestial-revelation': { pb: true, on: 'any', cond: true, when: 'Once on each of your turns while your celestial form lasts' },
+  'half-orc-savage-attacks': { text: '+1 die', on: 'melee', cond: true, when: 'On a Critical Hit with a melee weapon, roll one of its damage dice once more' },
+};
+
+/** Extra damage of magic weapons (by magic item id), on top of their +N. */
+export const ITEM_WEAPON_DAMAGE = {
+  'flame-tongue': { dice: '2d6', type: 'fire', cond: true, when: 'While the weapon is ablaze (a Bonus Action and its command word)' },
+  'frost-brand': { dice: '1d6', type: 'cold', when: 'Every hit with this weapon' },
+  'vicious-weapon': { dice: '2d6', when: 'Every hit with this weapon (the weapon’s damage type)' },
+  'sword-of-wounding': { dice: '2d6', type: 'necrotic', when: 'Every hit; the target may be unable to regain Hit Points for 1 hour' },
+  'dragon-slayer': { dice: '3d6', cond: true, when: 'Against a Dragon' },
+  'giant-slayer': { dice: '2d6', cond: true, when: 'Against a Giant' },
+  'holy-avenger': { dice: '2d10', type: 'radiant', cond: true, when: 'Against a Fiend or an Undead' },
+  'mace-of-disruption': { dice: '2d6', type: 'radiant', cond: true, when: 'Against a Fiend or an Undead' },
+  'sun-blade': { dice: '1d8', type: 'radiant', cond: true, when: 'Against an Undead' },
+  oathbow: { dice: '3d6', type: 'piercing', cond: true, when: 'Against your sworn enemy' },
+  'mace-of-smiting': { amount: 7, type: 'bludgeoning', cond: true, when: 'When you roll a 20 to hit (14 against a Construct)' },
+  'sword-of-sharpness': { amount: 14, type: 'slashing', cond: true, when: 'When you roll a 20 to hit (and 1 Exhaustion level)' },
+  'staff-of-striking': { text: '+1d6 per charge', type: 'force', cond: true, when: 'Spend charges on a hit: 1d6 Force damage each' },
+};
+
+/** Worn items that add damage to some weapons (while active: worn, attuned if needed). weapons: weapon ids. */
+export const WORN_WEAPON_DAMAGE = {
+  'bracers-of-archery': { amount: 2, weapons: ['longbow', 'shortbow'], when: 'Damage rolls with a Longbow or Shortbow' },
 };
 
 /** Look up engine-known effects for a record id (with suffix matches for repeated stub trait names). */
