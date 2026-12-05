@@ -13,7 +13,7 @@ import {
   derive, allChoices, findEntry, entryName, skillList, profName, conditionList, masteryInfo, propertyInfo, R,
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
-import { renderChoice, valueNames, currentValue, choiceSection } from './choices.js';
+import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
@@ -182,11 +182,13 @@ function render() {
         h('span', { class: 'ch-pending-list' }, 'another Warden (or another tab) updated it.'),
         h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { flushPersist(S.id); S.char = getCharacter(S.id); S.sheet = derive(S.char); S.stale = false; render(); } }, 'Load their version'),
         h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: () => { S.stale = false; persist(S.char, { now: true }); render(); } }, 'Keep mine'))) : null,
-    // one slim line: "3 choices still open: Size, Reach to the Blaze, … [Make choices]"
+    // one slim line: "3 choices still open: Size, Reach to the Blaze, +1 more [Make choices]"; a name opens that choice here
     s.pending.length ? h('div', { class: 'callout ch-pending', 'data-callout': 'todo' },
       h('div', { class: 'callout-title ch-pending-line' },
         h('span', null, `${s.pending.length} choice${s.pending.length === 1 ? '' : 's'} still open:`),
-        h('span', { class: 'ch-pending-list' }, s.pending.slice(0, 4).map((p) => p.label || prettify(p.featureId)).join(', '), s.pending.length > 4 ? '…' : ''),
+        h('span', { class: 'ch-pending-list' }, s.pending.slice(0, 4).map((p, i) => [i ? ', ' : '',
+          h('button', { class: 'ch-link-btn', type: 'button', title: 'Make this choice', 'data-fk': `open-${p.key}`, onclick: () => openChoice(p) }, choiceLabel(p))]),
+        s.pending.length > 4 ? ` +${s.pending.length - 4} more` : ''),
         h('a', { class: 'btn btn-sm', href: choiceHref(firstOpen(s)), title: 'Edit all, at the first choice still open' }, 'Make choices'))) : null,
     s.warnings.length && !comp ? h('details', { class: 'ch-warnings' }, h('summary', { class: 'muted ui text-sm' }, icon('info'), ` ${s.warnings.length} rules note${s.warnings.length === 1 ? '' : 's'}`),
       h('ul', { class: 'ui text-sm' }, s.warnings.map((w) => h('li', null, String(w))))) : null,
