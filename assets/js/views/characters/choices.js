@@ -99,6 +99,18 @@ export function choiceHome(choice) {
 
 export const choiceLabel = (choice) => choice?.label || choice?.name || prettify(choice?.featureId || choice?.key);
 
+/** Bring a rendered choice box (`.ch-choice`) into view: centred, flashed once and focused (Edit all, Level up). */
+export function revealChoice(box) {
+  if (!box) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  box.classList.remove('ch-flash');
+  void box.offsetWidth; // restart the flash
+  box.classList.add('ch-flash');
+  box.setAttribute('tabindex', '-1');
+  box.focus({ preventScroll: true });
+}
+
 const SOURCE_ORDER = { species: 0, subspecies: 0, background: 1, origin: 1.5, class: 2, subclass: 2, option: 2, feat: 3, custom: 4 };
 
 export function groupOf(choice) {

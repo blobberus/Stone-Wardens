@@ -12,7 +12,7 @@ import {
   ready, isReady, onReady, cat, findEntry, entryName, derive, allChoices, skillList, toolList, languageList, profName, R,
   openPicker, openEntryEditor, describeModifiers, modifiersSummary, entrySubtitle, levelDown,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue, choiceSection, choiceLabel, inEditOrder } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, choiceSection, choiceLabel, inEditOrder, revealChoice } from './choices.js';
 import { renderScores } from './scores.js';
 import { rerender, section, portraitField, md, fmt, chip, modifiersEditor, cleanModifiers, loading, entryModal, entryDetails } from './widgets.js';
 import { openLevelUp } from './levelup.js';
@@ -100,13 +100,7 @@ function showChoice(box) {
   E.lastChoice = key;
   const sec = box.closest('[data-sec]')?.dataset.sec || 'choices';
   history.replaceState(null, '', `${href(VIEW, E.id, 'edit')}?s=${sec}&c=${encodeURIComponent(key)}`);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-  box.classList.remove('ch-flash');
-  void box.offsetWidth; // restart the flash
-  box.classList.add('ch-flash');
-  box.setAttribute('tabindex', '-1');
-  box.focus({ preventScroll: true });
+  revealChoice(box);
 }
 
 function mutate(fn, { redraw = true } = {}) {
