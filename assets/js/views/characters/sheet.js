@@ -13,7 +13,7 @@ import {
   derive, allChoices, findEntry, entryName, skillList, profName, conditionList, masteryInfo, propertyInfo, R,
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
-import { renderChoice, valueNames, currentValue } from './choices.js';
+import { renderChoice, valueNames, currentValue, choiceSection } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
@@ -149,7 +149,11 @@ function goSection(id) {
   focusSection(id);
 }
 
-const editHref = (s) => `${href(VIEW, S.id, 'edit')}${s ? `?s=${encodeURIComponent(s)}` : ''}`;
+const editHref = (s, c) => `${href(VIEW, S.id, 'edit')}${s ? `?s=${encodeURIComponent(s)}` : ''}${s && c ? `&c=${encodeURIComponent(c)}` : ''}`;
+/** Edit all, scrolled to this open choice (under Species & background or Choices). */
+const choiceHref = (p) => (p ? editHref(choiceSection(p, S.char), p.key) : editHref('choices'));
+/** The first open choice in Edit all's order: species & background come before the class choices. */
+const firstOpen = (s) => s.pending.find((p) => choiceSection(p, S.char) === 'origin') || s.pending[0] || null;
 
 function rollToast(label, bonus) {
   const d = rollDie(20);
@@ -183,7 +187,7 @@ function render() {
       h('div', { class: 'callout-title ch-pending-line' },
         h('span', null, `${s.pending.length} choice${s.pending.length === 1 ? '' : 's'} still open:`),
         h('span', { class: 'ch-pending-list' }, s.pending.slice(0, 4).map((p) => p.label || prettify(p.featureId)).join(', '), s.pending.length > 4 ? '…' : ''),
-        h('a', { class: 'btn btn-sm', href: editHref('choices') }, 'Make choices'))) : null,
+        h('a', { class: 'btn btn-sm', href: choiceHref(firstOpen(s)), title: 'Edit all, at the first choice still open' }, 'Make choices'))) : null,
     s.warnings.length && !comp ? h('details', { class: 'ch-warnings' }, h('summary', { class: 'muted ui text-sm' }, icon('info'), ` ${s.warnings.length} rules note${s.warnings.length === 1 ? '' : 's'}`),
       h('ul', { class: 'ui text-sm' }, s.warnings.map((w) => h('li', null, String(w))))) : null,
     // Paper Companion: only what changes in play (companion.js)
@@ -1569,7 +1573,7 @@ function tagAspects(tag, c, s) {
         h('button', { class: 'ch-link-btn', type: 'button', onclick: () => levelUp({ fromXp: true }) }, 'Level up…')));
       }
     }
-    if (s.pending.length) rows.push(aspect('Open choices', s.pending.slice(0, 6).map((p) => p.label || prettify(p.featureId)).join(', '), s.pending.length > 6 ? '…' : '', ' ', h('a', { href: editHref('choices') }, 'Make choices')));
+    if (s.pending.length) rows.push(aspect('Open choices', s.pending.slice(0, 6).map((p) => p.label || prettify(p.featureId)).join(', '), s.pending.length > 6 ? '…' : '', ' ', h('a', { href: choiceHref(firstOpen(s)) }, 'Make choices')));
   } else if (tag === 'healing') {
     rows.push(aspect('Hit dice', s.hitDice.length ? s.hitDice.map((hd) => `d${hd.die} ${hd.total - hd.used}/${hd.total}`).join(' · ') : '—'));
     const heals = spellRows(c, s).filter((r) => r.stats?.heal && (r.prepared || r.always || r.level === 0));
