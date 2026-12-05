@@ -11,7 +11,7 @@ import {
   cat, findEntry, entryName, derive, levelUpPlan, applyLevelUp, canMulticlass, allChoices, pendingChoices, R, engine, rules as engineRules,
   levelDown as bridgeLevelDown,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue, valueNames } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, valueNames, choiceLabel, revealChoice } from './choices.js';
 import { md, rollDie, fmt } from './widgets.js';
 import { xpStatus, xpForLevel, setXp, lastLeveledClass, xpAfterLevelChange } from './engine-xp.js';
 
@@ -160,6 +160,7 @@ export function openLevelUp(char, { onApply, classId: preset, chain = null } = {
       h('div', { class: 'ch-lu-summary' },
         h('span', { class: 'ch-lu-big' }, `${cls?.name || prettify(st.classId)} ${p.newLevel}`),
         h('span', { class: 'muted' }, `Character level ${total + 1} · Proficiency ${fmt(s?.profBonus ?? 2)}`)),
+      openNotice(choices),
       h('div', { class: 'ch-lu-hp panel' },
         h('div', { class: 'panel-body stack stack-sm' },
           h('h3', { class: 'ch-mini-head' }, `Hit points · d${p.hitDie}`),
@@ -184,6 +185,16 @@ export function openLevelUp(char, { onApply, classId: preset, chain = null } = {
         h('h3', { class: 'ch-mini-head' }, `Choices${unanswered ? ` (${unanswered} open)` : ''}`),
         h('p', { class: 'muted ui text-sm' }, 'You can also leave these for later; they stay listed on the sheet until made.'),
         renderChoiceGroups(choices, { char: st.work, sheet: s, mutate: (fn) => { fn(st.work); draw(); } })) : null);
+  }
+
+  /** The level's open choices named at the top (they sit at the bottom of a long dialog), each one a jump to its box. */
+  function openNotice(choices) {
+    const open = choices.filter((c) => !isAnswered(c, currentValue(c, st.work)));
+    if (!open.length) return null;
+    const go = (c) => revealChoice(body.querySelector(`.ch-choice[data-choice="${CSS.escape(c.key)}"]`));
+    return h('div', { class: 'ch-open-here ch-lu-open ui text-sm' }, icon('warning'), h('span', { class: 'ch-open-here-lead' }, 'To choose:'),
+      open.map((c, i) => [i ? h('span', { class: 'ch-open-sep', 'aria-hidden': 'true' }, '·') : null,
+        h('button', { class: 'ch-link-btn', type: 'button', 'data-fk': `lu-open-${c.key}`, title: 'Go to this choice', onclick: () => go(c) }, choiceLabel(c))]));
   }
 
   function apply() {

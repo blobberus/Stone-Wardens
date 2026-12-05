@@ -796,6 +796,8 @@ details.ch-feat[open] > summary::before { transform: none; }
 .ch-open-here .ch-link-btn { color: var(--warn); font-weight: 600; text-align: left; }
 .ch-open-sep { opacity: 0.6; }
 .ch-open-more { color: var(--warn); }
+/* the level-up dialog: the same line as a box under the summary */
+.ch-lu-open { border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: var(--radius-sm); }
 .ch-open-btn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
 .ch-choice:focus { outline: none; }
 .ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
