@@ -526,9 +526,12 @@ function profOptions(kind) {
   }
 }
 
-function proficiencies({ c, s }) {
+function proficiencies({ c, s, choices }) {
+  // open skill, language, tool and mastery choices are made in Species & background or Choices; ticking here overrides
+  const home = (x) => choiceHome(x) === 'skills' || choiceHome(x) === 'proficiencies';
+  const notice = openChoicesLine(inEditOrder(choices.filter(home), c), c, null, { box: false, go: (x) => jump(choiceSection(x, c), x.key) });
   return section('proficiencies', 'Proficiencies', {
-    iconName: 'book-open', sub: 'Tick or untick any skill or saving throw, including ones your class, background, species or feats grant.',
+    iconName: 'book-open', sub: 'Tick or untick any skill or saving throw, including ones your class, background, species or feats grant.', notice,
     actions: [h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: resetAllProficiency }, icon('undo'), 'Reset all to rules')],
   },
   profTables({ c, s }),
