@@ -2,7 +2,7 @@
 title: Southern Caspana
 author: Blobberus
 created: '2026-10-26T01:44:33.893Z'
-updated: '2026-12-05T22:21:22.205Z'
+updated: '2026-12-05T22:23:09.785Z'
 images:
   - src: content/media/journal/southern-caspana-900-fantasy-art-medieval-city-odwn.jpg
     caption: Wyvernthor, the Sunset City; capital of Southern Caspana
@@ -24,6 +24,8 @@ In the 1100s, Northern Caspana became absorbed into the [[Väng ]] Region under 
 
 **Locations:**
 The capital of Southern Caspana is Wyvernthor. Smaller towns and settlements are primarily scattered and loosely governed. Being an ancient nation, Caspana holds many ruins dating back to 200AFF, before the Caspernian reign in the region. A hands-off governance has caused lucrative merchant routes but also unsafe crossings infested with gangs and deadly creatures.
+
+The location of Southern Caspana in the outer reaches of Caspernos makes it difficult for the royal forces to govern. Do to less sophisticated trading routes and the scattered nature of the nation, villages of Southern Caspana are common targets for Tuldotian warlords.
 
 **Economy**:
 Today, Southern Caspana is colloquially called the Southern Reach or the Greener Lands due to its lush forests and quiet presence. The people of Southern Caspana are known to be primarily farmers and craftsmen with few remaining warrior groups from the ancient times known as the Wyvern Wing. The reddish-orange wood from the Wyvern Wood (called Wyvernicus) in the region under the careful craftsmanship of local luthiers, carpenters, and blacksmiths is the greatest material export to the Caspernian and Tuldotian merchants crossing the Southern Route. 
