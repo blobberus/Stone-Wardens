@@ -334,8 +334,6 @@ async function removeLevel(classId) {
 }
 
 function origin({ c, s, choices }) {
-  const sp = findEntry('species', c.species.id);
-  const bg = findEntry('background', c.background.id);
   const list = choices.filter((x) => choiceSection(x, c) === 'origin');
   return section('origin', 'Species & background', { iconName: 'compass' },
     h('div', { class: 'field-grid' },
@@ -348,7 +346,8 @@ function origin({ c, s, choices }) {
         for (const k of Object.keys(x.choices)) if (k.startsWith('background:') || (old?.feat?.id && k.startsWith(`feat:${old.feat.id}`))) delete x.choices[k];
         x.background = { id: v || null, abilityBonuses: {} };
       }), { 'data-fk': 'e-bg' }))),
-    sp || bg ? renderChoiceGroups(list, { char: c, sheet: s, mutate }, { empty: 'Nothing to choose here.' }) : null);
+    // the starting languages are open before any species or background is picked
+    list.length ? renderChoiceGroups(list, { char: c, sheet: s, mutate }) : null);
 }
 
 function abilities({ c, s }) {
