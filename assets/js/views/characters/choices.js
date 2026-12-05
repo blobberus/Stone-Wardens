@@ -111,6 +111,19 @@ export function revealChoice(box) {
   box.focus({ preventScroll: true });
 }
 
+/**
+ * "To choose: A · B": the open choices of `list` named in one line, each a jump to its rendered box inside `root`
+ * (the level-up dialog, a builder step: places where the boxes sit below long lists). Null when none is open.
+ */
+export function openChoicesLine(list, char, root) {
+  const open = list.filter((c) => !isAnswered(c, currentValue(c, char)));
+  if (!open.length) return null;
+  const go = (c) => revealChoice(root?.querySelector(`.ch-choice[data-choice="${CSS.escape(c.key)}"]`));
+  return h('div', { class: 'ch-open-here ch-open-box ui text-sm' }, icon('warning'), h('span', { class: 'ch-open-here-lead' }, 'To choose:'),
+    open.map((c, i) => [i ? h('span', { class: 'ch-open-sep', 'aria-hidden': 'true' }, '·') : null,
+      h('button', { class: 'ch-link-btn', type: 'button', 'data-fk': `open-${c.key}`, title: 'Go to this choice', onclick: () => go(c) }, choiceLabel(c))]));
+}
+
 const SOURCE_ORDER = { species: 0, subspecies: 0, background: 1, origin: 1.5, class: 2, subclass: 2, option: 2, feat: 3, custom: 4 };
 
 export function groupOf(choice) {
