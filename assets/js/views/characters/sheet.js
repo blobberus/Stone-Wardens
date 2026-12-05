@@ -13,7 +13,7 @@ import {
   derive, allChoices, findEntry, entryName, skillList, profName, conditionList, masteryInfo, propertyInfo, R,
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
-import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel } from './choices.js';
+import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
@@ -152,6 +152,20 @@ function goSection(id) {
 const editHref = (s, c) => `${href(VIEW, S.id, 'edit')}${s ? `?s=${encodeURIComponent(s)}` : ''}${s && c ? `&c=${encodeURIComponent(c)}` : ''}`;
 /** Edit all, scrolled to this open choice (under Species & background or Choices). */
 const choiceHref = (p) => (p ? editHref(choiceSection(p, S.char), p.key) : editHref('choices'));
+/**
+ * The open choices that belong to a sheet section (choiceHome: abilities, skills, proficiencies, features), as a slim
+ * amber line under its head: "To choose: Acolyte: ability scores · Ability Score Improvement"; a name opens that choice.
+ */
+function openHere(s, home) {
+  const list = s.pending.filter((p) => choiceHome(p) === home);
+  if (!list.length) return null;
+  const shown = list.length > 4 ? list.slice(0, 3) : list; // past four: three names and "+3 more" (Edit all, at the 4th)
+  return h('div', { class: 'ch-open-here ui text-sm' }, icon('warning'), h('span', { class: 'ch-open-here-lead' }, 'To choose:'),
+    shown.map((p, i) => [i ? h('span', { class: 'ch-open-sep', 'aria-hidden': 'true' }, '·') : null,
+      h('button', { class: 'ch-link-btn', type: 'button', 'data-fk': `here-${p.key}`, title: 'Make this choice', onclick: () => openChoice(p) }, choiceLabel(p))]),
+    list.length > shown.length ? h('a', { class: 'ch-open-more', href: choiceHref(list[shown.length]), title: 'The rest in Edit all' }, `+${list.length - shown.length} more`) : null);
+}
+
 /** The first open choice in Edit all's order: species & background come before the class choices. */
 const firstOpen = (s) => s.pending.find((p) => choiceSection(p, S.char) === 'origin') || s.pending[0] || null;
 
@@ -565,6 +579,7 @@ function abilities(c, s) {
   // " & saving throws" is hidden on narrow phones (characters.css), kept for screen readers, so the head is one row
   return section('abilities', ['Abilities', h('span', { class: 'ch-title-more' }, ' & saving throws')], {
     iconName: 'd20', attrs: accentAttrs(c), className: 'ch-sec-abils', sub: isTouch() ? 'Tap to roll.' : 'Click to roll.',
+    notice: openHere(s, 'abilities'),
     actions: [h('a', { class: 'btn btn-ghost btn-sm', href: editHref('abilities') }, icon('edit'), 'Scores'),
       h('a', { class: 'btn btn-ghost btn-sm', href: editHref('proficiencies'), title: 'Saving throw proficiencies are changed in Edit all' }, icon('edit'), 'Saves')],
   },
@@ -652,7 +667,7 @@ function skills(c, s) {
   const folded = !!getSetting('chSkillsFolded') && all.some(({ x }) => x.prof || x.expertise);
   const rows = folded ? all.filter(({ sk, x }) => x.prof || x.expertise || favs.has(sk.id)) : all;
   return section('skills', 'Skills', {
-    iconName: 'compass', attrs: accentAttrs(c), className: 'ch-sec-skills',
+    iconName: 'compass', attrs: accentAttrs(c), className: 'ch-sec-skills', notice: openHere(s, 'skills'),
     actions: [
       h('button', {
         class: 'btn-icon btn-sm', type: 'button', 'aria-pressed': String(folded), 'aria-label': folded ? 'Show all skills' : 'Show proficient skills only',
@@ -686,6 +701,7 @@ function proficiencies(c, s) {
   return section('proficiencies', h('button', { class: 'ch-fold', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'ch-profs-body', 'data-fk': 'profs-fold', onclick: toggle },
     icon(open ? 'chevron-down' : 'chevron-right'), 'Proficiencies & languages'), {
     className: ['ch-sec-profs', !open && 'is-folded'].filter(Boolean).join(' '), sub: open ? null : summary, attrs: { 'data-fold': FOLD_KEYS.profs },
+    notice: openHere(s, 'proficiencies'), // shown even while the list is folded
     actions: [h('a', { class: 'btn-icon btn-sm', href: editHref('proficiencies'), title: 'Edit proficiencies', 'aria-label': 'Edit proficiencies' }, icon('edit'))],
   },
   h('dl', { class: 'ch-dl ch-profs', id: 'ch-profs-body' },
@@ -1489,7 +1505,7 @@ function features(c, s) {
       h('div', { class: 'ch-feat-cols' }, favFirst(g.list).map(item)))));
   }
   return section('features', 'Features & traits', {
-    iconName: 'scroll',
+    iconName: 'scroll', notice: openHere(s, 'features'),
     actions: [seg,
       h('button', { class: 'btn-icon btn-sm ch-feat-fold', type: 'button', title: 'Expand all', 'aria-label': 'Expand all', onclick: () => setAllFeatures(true) }, icon('chevron-down')),
       h('button', { class: 'btn-icon btn-sm ch-feat-fold', type: 'button', title: 'Collapse all', 'aria-label': 'Collapse all', onclick: () => setAllFeatures(false) }, icon('chevron-up')),

@@ -236,7 +236,8 @@ export function profMark(level, { title } = {}) {
 }
 
 /** Section panel with a heading row. attrs: extra attributes for the <section> (style, data-*). */
-export function section(id, title, { iconName, actions = [], className, sub, attrs } = {}, ...body) {
+/** A panel section; `notice` (optional) sits between the head and the body, and shows even when the body is folded. */
+export function section(id, title, { iconName, actions = [], className, sub, attrs, notice } = {}, ...body) {
   return h('section', { ...(attrs || {}), class: ['panel', 'ch-sec', className], 'data-sec': id, id: `ch-sec-${id}`, 'aria-labelledby': `ch-h-${id}` },
     h('header', { class: 'panel-head ch-sec-head' },
       iconName ? icon(iconName) : null,
@@ -244,6 +245,7 @@ export function section(id, title, { iconName, actions = [], className, sub, att
       sub ? h('span', { class: 'ch-sec-sub muted' }, sub) : null,
       h('span', { class: 'spacer' }),
       actions),
+    notice || null,
     h('div', { class: 'panel-body ch-sec-body' }, body));
 }
 

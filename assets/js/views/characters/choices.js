@@ -88,6 +88,15 @@ export function choiceSection(choice, char) {
   return bg?.feat?.id && k.startsWith(`feat:${bg.feat.id}`) && !/@\d+/.test(k.split('/')[0]) ? 'origin' : 'choices';
 }
 
+/** Where an open choice shows on the sheet: the ability row, the skills, the proficiencies, or the features. */
+export function choiceHome(choice) {
+  const t = choice?.type;
+  if (t === 'ability-increase' || t === 'asi-or-feat') return 'abilities';
+  if (t === 'skills' || t === 'expertise' || t === 'skills-or-tools') return 'skills';
+  if (t === 'languages' || t === 'tools' || t === 'weapon-mastery') return 'proficiencies';
+  return 'features';
+}
+
 export const choiceLabel = (choice) => choice?.label || choice?.name || prettify(choice?.featureId || choice?.key);
 
 const SOURCE_ORDER = { species: 0, subspecies: 0, background: 1, origin: 1.5, class: 2, subclass: 2, option: 2, feat: 3, custom: 4 };
