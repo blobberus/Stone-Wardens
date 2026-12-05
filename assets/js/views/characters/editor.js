@@ -577,7 +577,14 @@ function spells({ c, s }) {
     const picked = [].concat(res || []).filter(Boolean);
     if (picked.length) mutate((x) => { picked.forEach((e) => x.spells.push({ id: e.id, class: casters[0] || null, prepared: true, always: false })); });
   };
-  return section('spells', 'Spells', { iconName: 'sparkle', actions: [h('button', { class: 'btn btn-sm', type: 'button', onclick: add }, icon('plus'), 'Add spells')] },
+  // each caster's counts as on the sheet's Spells tab; what is still to pick in the warning color
+  const cnt = (label, k, max, verb) => (max ? h('span', { class: k < max ? 'ch-open-note' : k > max ? 'danger-text' : 'muted' },
+    `${label} ${k}/${max}${k < max ? ` · ${max - k} to ${verb}` : ''}`) : null);
+  const toPick = s.spellcasting.reduce((n, sc) => n + Math.max(0, (sc.cantrips || 0) - (sc.cantripCount || 0)) + Math.max(0, (sc.prepared || 0) - (sc.preparedCount || 0)), 0);
+  const counts = s.spellcasting.filter((sc) => sc.cantrips || sc.prepared).map((sc) => h('p', { class: 'ui text-sm ch-edit-spell-counts' },
+    h('strong', null, entryName('class', sc.class)), cnt('Cantrips', sc.cantripCount || 0, sc.cantrips, 'learn'), cnt('Prepared', sc.preparedCount || 0, sc.prepared, 'prepare')));
+  return section('spells', 'Spells', { iconName: 'sparkle', sub: toPick ? `${toPick} to pick` : null, actions: [h('button', { class: 'btn btn-sm', type: 'button', onclick: add }, icon('plus'), 'Add spells')] },
+    counts.length ? counts : null,
     c.spells.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table table-dense' },
       h('thead', null, h('tr', null, h('th', null, 'Spell'), h('th', { class: 'num' }, 'Level'), h('th', null, 'Class'), h('th', { class: 'center' }, 'Prepared'), h('th', { class: 'center' }, 'Always'), h('th', { class: 'cell-actions' }, h('span', { class: 'sr-only' }, 'Remove')))),
       h('tbody', null, c.spells.map((sp, i) => {
