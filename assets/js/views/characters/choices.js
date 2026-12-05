@@ -502,10 +502,11 @@ export function abilityIncrease(spec, value, onChange, ctx) {
       h('span', { class: 'ch-stepper' },
         h('button', { class: 'btn-icon btn-sm', type: 'button', disabled: mine <= 0, 'aria-label': `Lower ${a.full}`, onclick: () => set(mine - 1), 'data-fk': `asi:${spec.key || ''}:${a.id}:-` }, icon('minus')),
         h('span', { class: 'ch-asi-val num' }, `+${mine}`),
-        h('button', { class: 'btn-icon btn-sm', type: 'button', disabled: !canUp, 'aria-label': `Raise ${a.full}`, onclick: () => set(mine + 1), 'data-fk': `asi:${spec.key || ''}:${a.id}:+` }, icon('plus'))));
+        h('button', { class: ['btn-icon', 'btn-sm', canUp && 'is-need'], type: 'button', disabled: !canUp, 'aria-label': `Raise ${a.full}`, onclick: () => set(mine + 1), 'data-fk': `asi:${spec.key || ''}:${a.id}:+` }, icon('plus'))));
   });
   return h('div', { class: 'ch-asi' },
-    h('div', { class: 'ch-asi-left ui text-sm' }, left > 0 ? `${left} point${left === 1 ? '' : 's'} to spend` : 'All points spent', ` · max ${cap}`, maxPer < points ? ` · up to +${maxPer} each` : ''),
+    // points still to spend, and every + that can take one, are marked
+    h('div', { class: 'ch-asi-left ui text-sm' }, h('span', { class: left > 0 ? 'is-need' : null }, left > 0 ? `${left} point${left === 1 ? '' : 's'} to spend` : 'All points spent'), ` · max ${cap}`, maxPer < points ? ` · up to +${maxPer} each` : ''),
     rows);
 }
 

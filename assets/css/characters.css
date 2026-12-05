@@ -834,6 +834,8 @@ div.ch-optcard { cursor: default; }
 /* Ability increase */
 .ch-asi { display: flex; flex-direction: column; gap: 4px; }
 .ch-asi-left { color: var(--ink-muted); margin-bottom: 2px; }
+.ch-asi-left .is-need { color: var(--warn); font-weight: 700; }
+.ch-asi .btn-icon.is-need { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
 .ch-asi-row { display: grid; grid-template-columns: minmax(7em, 1fr) 5.5em auto; align-items: center; gap: var(--space-2); padding: 2px 6px; border-radius: var(--radius-sm); }
 .ch-asi-row.is-on { background: var(--surface-2); }
 .ch-asi-name { font: 500 var(--text-sm) / 1.3 var(--font-ui); }
