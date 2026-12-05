@@ -13,7 +13,7 @@ import {
   ready, isReady, cat, findEntry, entryName, derive, allChoices, newCharacter, canMulticlass, skillName, R, entrySubtitle, onReady,
   availableSpells,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, openChoicesLine } from './choices.js';
 import { renderScores, setMethod } from './scores.js';
 import { rerender, portrait, portraitField, md, fmt, rollDie, loading, entryModal, entryDetails } from './widgets.js';
 
@@ -264,6 +264,7 @@ const STEP_RENDER = {
     const list = filterBy(cat('species'), B.q.species);
     const sel = findEntry('species', c.species.id);
     return [
+      sel ? openChoicesLine(parts.species, c, B.root) : null, // the boxes sit under the species cards
       searchBox('species', 'Search species'),
       h('div', { class: 'ch-cards ch-pick-cards' }, list.map((sp) => {
         const on = sp.id === c.species.id;
@@ -291,6 +292,7 @@ const STEP_RENDER = {
     const list = filterBy(cat('background'), B.q.background);
     const sel = findEntry('background', c.background.id);
     return [
+      sel ? openChoicesLine(parts.background, c, B.root) : null, // the boxes sit under the background cards
       searchBox('background', 'Search backgrounds'),
       h('div', { class: 'ch-cards ch-pick-cards' }, list.map((bg) => {
         const on = bg.id === c.background.id;
