@@ -404,7 +404,7 @@ function origin({ c, s, choices, openIn }) {
         x.background = { id: v || null, abilityBonuses: {} };
       }), { 'data-fk': 'e-bg' }))),
     // the starting languages are open before any species or background is picked
-    list.length ? renderChoiceGroups(list, { char: c, sheet: s, mutate }) : null);
+    list.length ? renderChoiceGroups(list, { char: c, sheet: s, mutate, goTo: jump }) : null);
 }
 
 function abilities({ c, s }) {
@@ -417,7 +417,7 @@ function choicesSec({ c, s, choices, openIn }) {
     h('p', { class: 'muted ui text-sm' }, 'Re-open any menu from your classes, levels and feats. Species and background choices are in ',
       h('button', { class: 'ch-link-btn', type: 'button', onclick: () => jump('origin') }, 'Species & background'), ' above',
       openIn.origin ? h('strong', { class: 'ch-open-note' }, ` (${openIn.origin} open there)`) : null, '.'),
-    renderChoiceGroups(choices, { char: c, sheet: s, mutate }, { empty: 'No class choices yet: add a class first.', exclude: (x) => choiceSection(x, c) === 'origin' }));
+    renderChoiceGroups(choices, { char: c, sheet: s, mutate, goTo: jump }, { empty: 'No class choices yet: add a class first.', exclude: (x) => choiceSection(x, c) === 'origin' }));
 }
 
 // Skills, expertise and saves are edited in the tables below (overrides.proficiency); these stay simple add-lists.

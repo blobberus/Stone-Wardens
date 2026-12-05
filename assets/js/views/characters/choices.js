@@ -435,7 +435,24 @@ function renderPickerButton(choice, value, count, options, ctx) {
     // the button still waiting for picks is marked (is-need), like an empty menu
     h('button', { class: ['btn', 'btn-sm', picked.length < count && options.length && 'is-need'], type: 'button', onclick: open, 'data-fk': `pick:${choice.key}` }, icon(picked.length ? 'edit' : 'plus'),
       picked.length ? (count > 1 ? `Change (${picked.length}/${count})` : 'Change') : count > 1 ? `Choose ${count}` : 'Choose…'),
-    !options.length ? h('span', { class: 'field-hint' }, 'Nothing to choose from yet (check level, spell list or prerequisites).') : null);
+    !options.length ? emptyHint(choice, ctx) : null);
+}
+
+/**
+ * Why a picker is empty. A spell pick that draws on the character's own spells (Agonizing Blast's cantrip, Spell
+ * Mastery, Signature Spells) says what to learn first; in Edit all (ctx.goTo) it links to the Spells section.
+ */
+function emptyHint(choice, ctx) {
+  const own = choice.type === 'spells' && (choice.known || choice.list === 'spellbook');
+  if (!own) return h('span', { class: 'field-hint' }, 'Nothing to choose from yet (check level, spell list or prerequisites).');
+  const lvl = Number(choice.level);
+  const kind = lvl === 0 ? 'cantrip' : lvl > 0 ? `level ${lvl} spell` : 'spell';
+  const cls = Array.isArray(choice.list) ? choice.list.map((id) => entryName('class', id)).join(' or ') : '';
+  const text = choice.list === 'spellbook'
+    ? `Your spellbook has no ${kind}s to pick from yet: add some under Spells first.`
+    : `This picks from the ${cls ? `${cls} ` : ''}${kind}s you know: learn one under Spells first.`;
+  return h('span', { class: 'field-hint' }, text,
+    ctx.goTo ? [' ', h('button', { class: 'ch-link-btn', type: 'button', onclick: () => ctx.goTo('spells') }, 'Go to Spells')] : null);
 }
 
 function renderRadioCards(choice, value, options, ctx) {
