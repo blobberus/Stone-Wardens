@@ -188,7 +188,7 @@
     },
     {
       "qty": 1,
-      "equipped": true,
+      "equipped": false,
       "attuned": false,
       "notes": "",
       "custom": null,
@@ -283,7 +283,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-04T19:24:45.689Z",
+  "updated": "2026-12-05T00:59:24.861Z",
   "levelOrder": [
     "paladin",
     "paladin"
