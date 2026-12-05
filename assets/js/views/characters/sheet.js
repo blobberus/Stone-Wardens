@@ -574,8 +574,27 @@ function profTitle(level, info) {
   return [word, level !== 'none' && level !== 'half' && src.length ? `from ${src.join(', ')}` : '', changed ? '(changed in Edit all)' : ''].filter(Boolean).join(' ');
 }
 
+/**
+ * Abilities that can still take a point of an open increase (a background's +2/+1, an Ability Score Improvement or a
+ * feat's +1): {abilityId: choice}. Below the choice's cap, and below its most per ability.
+ */
+function abilityRoom(c, s) {
+  const out = {};
+  for (const p of s.pending) {
+    if (p.type !== 'ability-increase' && p.type !== 'asi-or-feat') continue;
+    const v = currentValue(p, c) || {};
+    const put = (p.type === 'asi-or-feat' ? v.asi : v) || {};
+    const from = p.from?.length ? p.from : ABILITIES.map((a) => a.id);
+    const per = Number(p.maxPerAbility ?? p.points ?? 2);
+    const max = Number(p.max ?? 20);
+    for (const a of from) if (!out[a] && (s.abilities[a]?.score ?? 10) < max && (Number(put[a]) || 0) < per) out[a] = p;
+  }
+  return out;
+}
+
 function abilities(c, s) {
   const saves = s.proficiencyInfo?.saves || {};
+  const room = abilityRoom(c, s);
   // " & saving throws" is hidden on narrow phones (characters.css), kept for screen readers, so the head is one row
   return section('abilities', ['Abilities', h('span', { class: 'ch-title-more' }, ' & saving throws')], {
     iconName: 'd20', attrs: accentAttrs(c), className: 'ch-sec-abils', sub: isTouch() ? 'Tap to roll.' : 'Click to roll.',
@@ -586,7 +605,12 @@ function abilities(c, s) {
   h('div', { class: 'ch-abils', 'data-sec': 'saves' }, ABILITIES.map((a) => {
     const x = s.abilities[a.id];
     const check = x.check ?? x.mod;
-    return h('div', { class: 'ch-abil', 'data-stat': a.id },
+    const open = room[a.id]; // an open increase this ability can still take
+    return h('div', { class: ['ch-abil', open && 'is-open'], 'data-stat': a.id },
+      open ? h('button', {
+        class: 'ch-abil-open', type: 'button', 'data-fk': `abil-open-${a.id}`, title: `${choiceLabel(open)}: ${a.full} can take a point`,
+        'aria-label': `${choiceLabel(open)}: ${a.full} can take a point. Choose`, onclick: () => openChoice(open),
+      }, icon('plus')) : null,
       h('button', { class: 'ch-abil-check', type: 'button', onclick: () => rollToast(`${a.full} check`, check) },
         h('span', { class: 'ch-abil-name' }, h('span', { class: 'sr-only' }, 'Roll '),
           h('span', { class: 'ch-ab-full' }, a.full), h('span', { class: 'ch-ab-short', 'aria-hidden': 'true' }, a.name), h('span', { class: 'sr-only' }, ' check, score below')),

@@ -536,6 +536,21 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
   display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   background: var(--surface); border: 1px solid color-mix(in oklab, var(--ch-hl-line) 45%, var(--border)); border-radius: var(--radius);
 }
+/* an ability that can still take a point of an open increase: warning edge and a "+" in the name band's corner */
+.ch-abil { position: relative; }
+.ch-abil.is-open { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+.ch-abil-open {
+  position: absolute; top: 0; right: 0; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; padding: 0; color: var(--surface); background: var(--warn); border: 0; border-radius: 0 0 0 var(--radius-sm); cursor: pointer;
+}
+.ch-abil-open .icon { width: 12px; height: 12px; }
+.ch-abil-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ch-abil.is-open .ch-abil-name { padding-inline: 20px; } /* the name stays centred, clear of the corner */
+/* while a box carries the "+", the 3 × 2 phone boxes use STR, DEX… too, so no name is cut short beside it */
+@container (max-width: 380px) {
+  .ch-abils:has(.ch-abil.is-open) .ch-abil-name .ch-ab-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .ch-abils:has(.ch-abil.is-open) .ch-abil-name .ch-ab-short { display: inline; }
+}
 .ch-abil-check {
   display: flex; flex-flow: row wrap; align-items: center; justify-content: center; gap: 0 8px; padding: 0 var(--space-1) 4px;
   font: inherit; color: var(--ink); background: var(--surface); border: 0; cursor: pointer;
