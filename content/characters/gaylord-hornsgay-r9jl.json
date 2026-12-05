@@ -11,7 +11,8 @@
   "background": {
     "id": "charlatan",
     "abilityBonuses": {
-      "cha": 2
+      "cha": 2,
+      "dex": 1
     }
   },
   "classes": [
@@ -45,7 +46,8 @@
     "species:size": "Medium",
     "species:versatile": "savage-attacker",
     "background:abilities": {
-      "cha": 2
+      "cha": 2,
+      "dex": 1
     },
     "origin:languages": [
       "elvish",
@@ -283,7 +285,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-05T00:59:34.569Z",
+  "updated": "2026-12-05T23:14:09.244Z",
   "levelOrder": [
     "paladin",
     "paladin"
