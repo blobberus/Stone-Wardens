@@ -12,7 +12,7 @@ import {
   ready, isReady, onReady, cat, findEntry, entryName, derive, allChoices, skillList, toolList, languageList, profName, R,
   openPicker, openEntryEditor, describeModifiers, modifiersSummary, entrySubtitle, levelDown,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue, choiceSection } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, choiceSection, choiceLabel, inEditOrder } from './choices.js';
 import { renderScores } from './scores.js';
 import { rerender, section, portraitField, md, fmt, chip, modifiersEditor, cleanModifiers, loading, entryModal, entryDetails } from './widgets.js';
 import { openLevelUp } from './levelup.js';
@@ -123,6 +123,7 @@ function render() {
           label, n ? h('span', { class: 'badge badge-warn', title: `${n} choice${n === 1 ? '' : 's'} still open here` }, String(n)) : null));
       }))),
       h('div', { class: 'ch-editor-main stack-lg stack' },
+        openList(open, c),
         identity(ctx), appearance(ctx), classes(ctx), origin(ctx), abilities(ctx), choicesSec(ctx), proficiencies(ctx), feats(ctx), spells(ctx),
         overrides(ctx), advanced(ctx), details(ctx), danger(ctx))),
     saveBar(c, 'bottom')));
@@ -130,6 +131,18 @@ function render() {
 }
 
 const blankOverrides = () => ({ ac: null, speed: null, initiative: null, hpMax: null, profBonus: null, passivePerception: null, abilities: {}, saves: {}, skills: {} });
+
+/** "2 choices still open: Charlatan: ability scores, Fighting Style": each name jumps to its own box. */
+function openList(open, c) {
+  if (!open.length) return null;
+  return h('div', { class: 'callout ch-pending ch-edit-open', 'data-callout': 'todo' },
+    h('div', { class: 'callout-title ch-pending-line' },
+      h('span', null, `${open.length} choice${open.length === 1 ? '' : 's'} still open:`),
+      h('span', { class: 'ch-pending-list' }, inEditOrder(open, c).map((x, i) => [i ? ', ' : '', h('button', {
+        class: 'ch-link-btn', type: 'button', 'data-fk': `go-${x.key}`, title: `Go to it (${choiceSection(x, c) === 'origin' ? 'Species & background' : 'Choices'})`,
+        onclick: () => { const box = choiceBox(x.key); if (box) showChoice(box); },
+      }, choiceLabel(x))]))));
+}
 
 // ---------- save bars (top, sticky, and bottom): flush the draft, then the same save as the sidebar ----------
 

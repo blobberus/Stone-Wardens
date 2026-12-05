@@ -107,6 +107,12 @@ export function groupOf(choice) {
   return { id: `other:${choice.source || ''}`, label: choice.source || 'Other', order: SOURCE_ORDER[st] ?? 4 };
 }
 
+/** Choices in Edit all's order: Species & background first, then the groups as listed (Species, Background, Fighter 1…). */
+export function inEditOrder(list, char) {
+  const rank = (c) => { const g = groupOf(c); return [choiceSection(c, char) === 'origin' ? 0 : 1, g.order, g.id]; };
+  return list.map((c) => [rank(c), c]).sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || String(a[2]).localeCompare(String(b[2]))).map(([, c]) => c);
+}
+
 // ---------- option lists per type ----------
 
 function prereqForFeat(feat, ctx) {
