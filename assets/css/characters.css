@@ -803,6 +803,8 @@ details.ch-feat[open] > summary::before { transform: none; }
 @media (max-width: 759px) { .modal-foot .ch-lu-next { flex: 0 0 auto; margin-right: 0; padding-inline: 10px; } .ch-lu-next-word { display: none; } }
 @media (max-width: 400px) { .ch-lu-apply-open { display: none; } } /* the jump's badge has the count */
 .ch-open-btn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
+/* the Spells tab's caster line: cantrips / prepared spells still to pick */
+.ch-caster .ch-spell-need { color: var(--warn); font-weight: 600; }
 .ch-choice:focus { outline: none; }
 .ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-choice.is-answered { border-left-color: var(--ok); }

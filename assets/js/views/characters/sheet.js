@@ -1131,6 +1131,18 @@ function slotText(lvl, c, s) {
     !slots && !pactHere ? 'no slots' : ''].filter(Boolean).join(' · ');
 }
 
+/**
+ * A caster line count: "Cantrips 3/3" muted, red when over; under the limit it is open ("Cantrips 1/3 · 2 to learn",
+ * warning color) and opens Add spells for that class.
+ */
+function spellCount(s, sc, label, k, max, verb) {
+  if (k >= max) return h('span', { class: k > max ? 'danger-text' : 'muted' }, `${label} ${k}/${max}`);
+  return h('button', {
+    class: 'ch-link-btn ch-spell-need', type: 'button', 'data-fk': `need-${sc.class}-${verb}`,
+    title: `${max - k} more to ${verb}: add spells for ${entryName('class', sc.class)}`, onclick: () => addSpells(s, sc),
+  }, `${label} ${k}/${max}`, h('span', { class: 'ch-spell-need-more' }, ` · ${max - k} to ${verb}`));
+}
+
 /** Prepared leveled spells / cantrips a caster has now: the counts of the Spells tab's caster line. */
 const casterPrepared = (c, sc) => sc.preparedCount ?? c.spells.filter((x) => x.class === sc.class && x.prepared && !x.always && (Number(findEntry('spell', x.id)?.level) || 0) > 0).length;
 const casterCantrips = (c, sc) => sc.cantripCount ?? c.spells.filter((x) => x.class === sc.class && (Number(findEntry('spell', x.id)?.level) || 0) === 0 && !x.always).length;
@@ -1161,8 +1173,8 @@ function spells(c, s) {
     h('span', { class: 'badge' }, String(sc.ability || '').toUpperCase()),
     h('span', null, 'Save DC ', adjValue(s, `spellDc:${sc.class}`, String(sc.dc), { className: 'ch-caster-num' })),
     h('span', null, 'Attack ', h('button', { class: 'ch-link-btn ch-bonus', type: 'button', title: 'Roll a spell attack', onclick: () => rollToast(`${entryName('class', sc.class)} spell attack`, sc.attack) }, adjValue(s, `spellAttack:${sc.class}`, fmt(sc.attack)))),
-    sc.cantrips ? h('span', { class: cantripCount(sc) > sc.cantrips ? 'danger-text' : 'muted' }, `Cantrips ${cantripCount(sc)}/${sc.cantrips}`) : null,
-    sc.prepared ? h('span', { class: preparedCount(sc) > sc.prepared ? 'danger-text' : 'muted' }, `Prepared ${preparedCount(sc)}/${sc.prepared}`) : null,
+    sc.cantrips ? spellCount(s, sc, 'Cantrips', cantripCount(sc), sc.cantrips, 'learn') : null,
+    sc.prepared ? spellCount(s, sc, 'Prepared', preparedCount(sc), sc.prepared, 'prepare') : null,
     sc.spellbook ? h('span', { class: 'muted' }, `Spellbook ${sc.spellbook.count}${sc.spellbook.size ? `/${sc.spellbook.size}+` : ''}`) : null)),
   innate.map((g) => h('div', { class: 'ch-caster' },
     h('strong', null, g.source || 'Innate'),
@@ -1337,10 +1349,10 @@ function featureModal(f) {
   });
 }
 
-async function addSpells(s) {
+async function addSpells(s, only = null) {
   const casters = s.spellcasting;
-  let sc = casters[0] || null;
-  if (casters.length > 1) {
+  let sc = only || casters[0] || null;
+  if (!only && casters.length > 1) {
     sc = await new Promise((resolve) => {
       let pick = null;
       const m = openModal({
