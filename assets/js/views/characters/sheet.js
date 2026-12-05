@@ -716,7 +716,7 @@ const TABS = new Map(); // character id -> last open tab (this session)
 
 function actionTabs(c, s) {
   const list = [['favorites', [h('span', { class: 'ch-tab-star', 'aria-hidden': 'true' }, icon('star')), h('span', { class: 'ch-tab-label' }, 'Favorites')], favoritesTab(c, s)],
-    ['attacks', 'Attacks', attacks(c, s)], ['spells', 'Spells', spells(c, s)], ['bonus-actions', 'Bonus actions', bonusActions(c, s)]].filter(([, , el]) => el);
+    ['attacks', 'Attacks', attacks(c, s)], ['spells', spellsTabLabel(c, s), spells(c, s)], ['bonus-actions', 'Bonus actions', bonusActions(c, s)]].filter(([, , el]) => el);
   let cur = TABS.get(S.id);
   if (!list.some(([id]) => id === cur)) cur = list[0][0];
   const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -734,6 +734,14 @@ function actionTabs(c, s) {
       onclick: () => selectTab(id), onkeydown: onKey,
     }, label))),
     list.map(([id, , el]) => h('div', { class: 'ch-tabs-panel', role: 'tabpanel', id: `ch-tabp-${id}`, 'aria-labelledby': `ch-tab-${id}`, 'data-tab': id, hidden: id !== cur }, el)));
+}
+
+/** "Spells" with a count of the cantrips / prepared spells still to pick (the caster line's open counts), seen from any tab. */
+function spellsTabLabel(c, s) {
+  const n = s.spellcasting.reduce((k, sc) => k + (sc.cantrips ? Math.max(0, sc.cantrips - casterCantrips(c, sc)) : 0)
+    + (sc.prepared ? Math.max(0, sc.prepared - casterPrepared(c, sc)) : 0), 0);
+  if (!n) return 'Spells';
+  return ['Spells', h('span', { class: 'badge badge-warn ch-tab-need', title: `${n} spell${n === 1 ? '' : 's'} still to pick` }, String(n))];
 }
 
 /** Show a tab of the actions window without re-rendering (remembered per character). */

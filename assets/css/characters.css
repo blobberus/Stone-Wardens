@@ -805,6 +805,7 @@ details.ch-feat[open] > summary::before { transform: none; }
 .ch-open-btn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); font-weight: 700; }
 /* the Spells tab's caster line: cantrips / prepared spells still to pick */
 .ch-caster .ch-spell-need { color: var(--warn); font-weight: 600; }
+.ch-tab-need { margin-left: 6px; vertical-align: 0.1em; }
 .ch-choice:focus { outline: none; }
 .ch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-choice.is-answered { border-left-color: var(--ok); }
