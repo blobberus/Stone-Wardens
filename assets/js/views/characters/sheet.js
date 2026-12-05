@@ -756,6 +756,16 @@ function proficiencies(c, s) {
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const summary = [count(rows[0][1].length, 'armor', 'armor'), count(rows[1][1].length, 'weapon', 'weapons'), count(rows[2][1].length, 'tool', 'tools'), count(rows[3][1].length, 'language', 'languages')].join(' · ');
   const toggle = () => toggleFold(FOLD_KEYS.profs);
+  // each row ends in its open choices ("+ 2 to choose", the choice named in its title), each opening the choice in place
+  const ROW_TYPES = { Weapons: ['weapon-mastery'], Tools: ['tools', 'skills-or-tools'], Languages: ['languages'] };
+  const openOn = (label) => s.pending.filter((p) => (ROW_TYPES[label] || []).includes(p.type));
+  const openChip = (p) => {
+    const left = Math.max(1, countOf(p, s) - readIds(currentValue(p, c)).length);
+    return h('button', {
+      class: 'ch-prof-open', type: 'button', 'data-fk': `prof-open-${p.key}`, title: `${choiceLabel(p)}: ${left} to choose`,
+      'aria-label': `${choiceLabel(p)}: ${left} to choose. Choose`, onclick: () => openChoice(p),
+    }, icon('plus'), `${left} to choose`);
+  };
   return section('proficiencies', h('button', { class: 'ch-fold', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'ch-profs-body', 'data-fk': 'profs-fold', onclick: toggle },
     icon(open ? 'chevron-down' : 'chevron-right'), 'Proficiencies & languages'), {
     className: ['ch-sec-profs', !open && 'is-folded'].filter(Boolean).join(' '), sub: open ? null : summary, attrs: { 'data-fold': FOLD_KEYS.profs },
@@ -763,7 +773,8 @@ function proficiencies(c, s) {
     actions: [h('a', { class: 'btn-icon btn-sm', href: editHref('proficiencies'), title: 'Edit proficiencies', 'aria-label': 'Edit proficiencies' }, icon('edit'))],
   },
   h('dl', { class: 'ch-dl ch-profs', id: 'ch-profs-body' },
-    rows.map(([label, list]) => [h('dt', null, label), h('dd', null, list.length ? list.join(', ') : h('span', { class: 'faint' }, 'None'))]),
+    rows.map(([label, list]) => [h('dt', null, label), h('dd', null, list.length ? list.join(', ') : openOn(label).length ? null : h('span', { class: 'faint' }, 'None'),
+      openOn(label).map((p, i) => [list.length || i ? ' ' : null, openChip(p)]))]),
     h('dt', null, 'Resistances'), h('dd', { 'data-stat': 'resistances' },
       res.length ? res.join(', ') : null, c.details.resistances ? md(c.details.resistances) : res.length ? null : h('span', { class: 'faint' }, 'None'))));
 }

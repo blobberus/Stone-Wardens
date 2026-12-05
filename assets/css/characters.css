@@ -607,6 +607,15 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
   background: none; border: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--warn); cursor: pointer;
 }
 .ch-skl-exp:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* Proficiencies & languages: a row's open choice as a chip after its list */
+.ch-prof-open {
+  display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; min-height: 20px; vertical-align: 1px;
+  font: 600 var(--text-xs) / 1.2 var(--font-ui); color: var(--warn); background: var(--warn-soft);
+  border: 1px dashed var(--warn); border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap;
+}
+.ch-prof-open .icon { width: 12px; height: 12px; flex: none; }
+@media (hover: hover) { .ch-prof-open:hover { border-style: solid; } }
+.ch-prof-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-skl-head { padding: 0 4px; font: 500 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); }
 .ch-skl-head > :last-child { text-align: right; }
 .ch-skl { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
