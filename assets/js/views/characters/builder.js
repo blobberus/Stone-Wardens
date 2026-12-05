@@ -13,7 +13,7 @@ import {
   ready, isReady, cat, findEntry, entryName, derive, allChoices, newCharacter, canMulticlass, skillName, R, entrySubtitle, onReady,
   availableSpells,
 } from './bridge.js';
-import { renderChoiceGroups, isAnswered, currentValue, openChoicesLine } from './choices.js';
+import { renderChoiceGroups, isAnswered, currentValue, openChoicesLine, choiceHome, revealChoice } from './choices.js';
 import { renderScores, setMethod } from './scores.js';
 import { rerender, portrait, portraitField, md, fmt, rollDie, loading, entryModal, entryDetails } from './widgets.js';
 
@@ -331,8 +331,18 @@ const STEP_RENDER = {
     ];
   },
 
-  abilities({ char: c, sheet: s }) {
-    return renderScores({ char: c, sheet: s, mutate: (fn) => { B.ui.scoresTouched = true; mutate(fn); }, ui: B.ui });
+  abilities({ char: c, sheet: s, parts }) {
+    // ability increases still to place (the background's +2/+1, an ASI) are made in the Background / Class choices steps
+    const stepOf = [['species', parts.species], ['background', parts.background], ['subclass', parts.subclass], ['choices', parts.rest]];
+    const toPlace = stepOf.flatMap(([, list]) => list.filter((x) => choiceHome(x) === 'abilities'));
+    const goTo = (x) => {
+      go(STEPS.findIndex((st) => st.id === stepOf.find(([, list]) => list.includes(x))[0]));
+      revealChoice(B.root.querySelector(`.ch-choice[data-choice="${CSS.escape(x.key)}"]`));
+    };
+    return [
+      openChoicesLine(toPlace, c, null, { go: goTo }),
+      renderScores({ char: c, sheet: s, mutate: (fn) => { B.ui.scoresTouched = true; mutate(fn); }, ui: B.ui }),
+    ];
   },
 
   choices({ char: c, parts }) {
