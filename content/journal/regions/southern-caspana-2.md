@@ -2,7 +2,7 @@
 title: Southern Caspana
 author: Blobberus
 created: '2026-10-26T01:44:33.893Z'
-updated: '2026-12-05T22:25:56.153Z'
+updated: '2026-12-05T22:26:03.917Z'
 images:
   - src: content/media/journal/southern-caspana-900-fantasy-art-medieval-city-odwn.jpg
     caption: Wyvernthor, the Sunset City; capital of Southern Caspana
@@ -42,5 +42,5 @@ Religion among Caspaners is devout. Most believe in The Almighty. Sub followers 
 
 **Current King**: [[Kingdom of Caspernos ]] under King Halstern the Cormyrus
 **People**: Caspaners, Caspernians
-**Demographic**: Humans;; Halflings (some); Orcs (some); Elves (some)
+**Demographic**: Humans; Halflings (some); Dwarves (some); Orcs (some); Elves (some)
 **Capital**: Wyvernthor, the Sunset City
