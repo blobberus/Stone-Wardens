@@ -13,7 +13,7 @@ import {
   derive, allChoices, findEntry, entryName, skillList, profName, conditionList, masteryInfo, propertyInfo, R,
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
-import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, LIST_TYPES } from './choices.js';
+import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, optionsFor, LIST_TYPES } from './choices.js';
 import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
@@ -683,8 +683,22 @@ function skillModal(sk) {
 
 // Compact skill list (D&D Beyond sizing): mark · ability · name · bonus box. "Proficient only" folds it (per device).
 // The name opens the skill's menu (Favorite toggle); favorites are listed first and stay when folded.
+/** Skills an open skill-proficiency choice can still take (not proficient yet): {skillId: choice}. */
+function skillRoom(c, s) {
+  const out = {};
+  for (const p of s.pending) {
+    if (p.type !== 'skills' && p.type !== 'skills-or-tools') continue;
+    if (countOf(p, s) - readIds(currentValue(p, c)).length <= 0) continue;
+    let opts = [];
+    try { opts = optionsFor(p, { char: c, sheet: s }); } catch { opts = []; }
+    for (const o of opts) if (!o.disabled && s.skills[o.id] && !s.skills[o.id].prof && !out[o.id]) out[o.id] = p;
+  }
+  return out;
+}
+
 function skills(c, s) {
   const info = s.proficiencyInfo?.skills || {};
+  const room = skillRoom(c, s); // the hollow mark of a skill an open choice can take becomes a "+" that opens it
   const level = (x) => (x.expertise ? 'expertise' : x.prof ? 'proficient' : x.half ? 'half' : 'none');
   const favs = favSet(c, 'skills');
   const all = favoritesFirst(skillList().map((sk) => ({ sk, x: s.skills[sk.id] })), ({ sk }) => favs.has(sk.id));
@@ -700,8 +714,11 @@ function skills(c, s) {
       h('a', { class: 'btn-icon btn-sm', href: editHref('proficiencies'), title: 'Change proficiency and expertise (Edit all)', 'aria-label': 'Change skill proficiencies' }, icon('edit'))],
   },
   h('div', { class: 'ch-skl-head ui', 'aria-hidden': 'true' }, h('span', null, 'Prof'), h('span', null, 'Mod'), h('span', null, 'Skill'), h('span', null, 'Bonus')),
-  h('ul', { class: 'ch-skl', role: 'list', 'aria-label': 'Skills' }, rows.map(({ sk, x }) => h('li', { class: ['ch-skl-row', x.prof && 'is-prof', favs.has(sk.id) && 'is-fav'], 'data-stat': sk.id },
-    profMark(level(x), { title: profTitle(level(x), info[sk.id]) }),
+  h('ul', { class: 'ch-skl', role: 'list', 'aria-label': 'Skills' }, rows.map(({ sk, x }) => h('li', { class: ['ch-skl-row', x.prof && 'is-prof', favs.has(sk.id) && 'is-fav', room[sk.id] && 'is-open'], 'data-stat': sk.id },
+    room[sk.id] ? h('button', {
+      class: 'ch-skl-open', type: 'button', 'data-fk': `skl-open-${sk.id}`, title: `${choiceLabel(room[sk.id])}: you can pick ${sk.name}`,
+      'aria-label': `${choiceLabel(room[sk.id])}: you can pick ${sk.name}. Choose`, onclick: () => openChoice(room[sk.id]),
+    }, icon('plus')) : profMark(level(x), { title: profTitle(level(x), info[sk.id]) }),
     h('span', { class: 'ch-skl-ab ui' }, String(x.ability || sk.ability).toUpperCase()),
     h('button', { class: 'ch-skl-name', type: 'button', title: `${sk.name}: details and Favorite`, 'data-fk': `skl-${sk.id}`, onclick: () => skillModal(sk) },
       favs.has(sk.id) ? favMark() : null, sk.name),
@@ -709,6 +726,7 @@ function skills(c, s) {
   h('p', { class: 'ch-plegend ui text-xs' },
     h('span', null, profMark('proficient'), 'Proficient'), h('span', null, profMark('expertise'), 'Expertise'),
     all.some(({ x }) => x.half) ? h('span', null, profMark('half'), 'Half') : null,
+    Object.keys(room).length ? h('span', null, h('span', { class: 'ch-skl-open', 'aria-hidden': 'true' }, icon('plus')), 'Can pick (open choice)') : null,
     folded ? h('span', null, `${all.length - rows.length} more hidden`) : null));
 }
 

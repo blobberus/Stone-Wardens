@@ -594,6 +594,14 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
 .ch-sec-skills .ch-sec-body > * + * { margin-top: 4px; }
 .ch-skl-head, .ch-skl-row { display: grid; grid-template-columns: 2.2em 2.4em minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .ch-skl-row > .ch-pmark { justify-self: center; }
+/* a skill an open choice can take: a "+" where its hollow mark was, the row tinted */
+.ch-skl-row.is-open { background: color-mix(in srgb, var(--warn-soft) 55%, transparent); }
+.ch-skl-open {
+  justify-self: center; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0;
+  color: var(--surface); background: var(--warn); border: 0; border-radius: 50%; cursor: pointer;
+}
+.ch-skl-open .icon { width: 12px; height: 12px; }
+.ch-skl-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ch-skl-head { padding: 0 4px; font: 500 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); }
 .ch-skl-head > :last-child { text-align: right; }
 .ch-skl { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
