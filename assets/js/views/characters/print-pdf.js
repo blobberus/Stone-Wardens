@@ -227,6 +227,23 @@ export function renderSheet(JsPDF, m, { portrait = null, accent = '#7a1f1f', gra
   stroke(C.accent, 1.1);
   doc.line(X0, y, X1, y);
   y += 9;
+  if (m.open?.length) {
+    // the choices still open on the site: a pencil-in reminder under the header
+    font(7.5, 'bold');
+    ink(C.accent);
+    const label = 'STILL TO CHOOSE';
+    text(label, X0, y + 7, { charSpace: 0.8 });
+    const lx = X0 + width(label) + label.length * 0.8 + 8;
+    font(8.5);
+    ink(C.ink);
+    // at most two lines: as many names as fit, then "and N more"
+    const n = m.open.length;
+    let shown = wrap(m.open.join(' · '), X1 - lx);
+    for (let k = n - 1; shown.length > 2 && k > 0; k--) shown = wrap(`${m.open.slice(0, k).join(' · ')} · and ${n - k} more`, X1 - lx);
+    shown = shown.slice(0, 2);
+    shown.forEach((l, i) => text(l, lx, y + 7 + i * 10.5));
+    y += 7 + shown.length * 10.5;
+  }
 
   // ---------- core boxes ----------
   function boxes(items, { h = 48, valueSize = 14, gap = 6 } = {}) {

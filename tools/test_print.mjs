@@ -94,6 +94,8 @@ section('Major points: the stats that rarely change');
   check('no inventory, coins or state', !m.inventory && !m.coins && !m.state && !m.resources);
   check('no spellcasting for a champion', m.casting === null);
   eq('footer', m.footer, 'Brakka Stonefist · Major points · printed 23 Oct 2026');
+  check('open choices named for the printout', m.open.includes('Fighting Style') && m.open.includes('Weapon Mastery') && m.open.length === calm.pending.length, m.open);
+  eq('nothing open: no line', P.printModel(fighter, { ...calm, pending: [] }, lib).open, []);
 }
 
 section('Detailed sheet: how things stand now');
@@ -132,6 +134,8 @@ section('spellcasting');
   check('fire bolt row: action, 120 ft, to hit, 1d10 fire', bolt.time === 'Action' && /120/.test(bolt.range) && /hit/.test(bolt.hit) && /1d10 Fire/.test(bolt.effect), bolt);
   const shield = full.casting.spells.find((x) => x.id === 'shield');
   check('unprepared spellbook spell', shield && shield.ready === false, shield);
+  const left = s.spellcasting.reduce((n, sc) => n + (sc.cantrips - sc.cantripCount) + (sc.prepared - sc.preparedCount), 0);
+  check('spells still to pick close the open list', left > 0 && major.open.at(-1) === `${left} spells to pick`, { left, open: major.open });
   check('magic missile 3 darts', /3 ×/.test(full.casting.spells.find((x) => x.id === 'magic-missile')?.effect || ''), full.casting.spells.find((x) => x.id === 'magic-missile'));
 }
 

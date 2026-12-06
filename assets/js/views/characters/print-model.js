@@ -240,11 +240,16 @@ export function printModel(char, sheet, lib = {}, { kind = 'major', date = new D
   }
   const features = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([, g]) => g);
 
+  // what is still to choose (sheet.pending and spells under the limit), so a printed sheet says it is unfinished
+  const toPick = (s.spellcasting || []).reduce((n, sc) => n + Math.max(0, num(sc.cantrips) - num(sc.cantripCount)) + Math.max(0, num(sc.prepared) - num(sc.preparedCount)), 0);
+  const open = [...new Set((s.pending || []).map((x) => x.label || x.name || prettify(x.featureId || x.key)))];
+  if (toPick) open.push(`${toPick} spell${toPick === 1 ? '' : 's'} to pick`);
+
   const model = {
     kind, full, title: kindInfo.label, file: kindInfo.file, name, player: c.player || '',
     line: [lvl ? `Level ${lvl}` : 'Level 0', [species, sub ? `(${sub})` : ''].filter(Boolean).join(' '), s.classLine, bg].filter(Boolean).join(' · '),
     meta: [c.player ? `Player: ${c.player}` : '', align].filter(Boolean).join(' · '),
-    date: dateText, link, core, abilities, skills, passives, profs, attacks, casting, features,
+    date: dateText, link, open, core, abilities, skills, passives, profs, attacks, casting, features,
     footer: `${name} · ${kindInfo.label} · printed ${dateText}`,
   };
   if (!full) return model;
