@@ -994,9 +994,22 @@ function favoritesTab(c, s) {
 
 // ---------- attacks ----------
 
+/** Weapons an open Weapon Mastery choice can still take: {weaponId: choice}. */
+function masteryRoomOf(c, s) {
+  const out = {};
+  for (const p of s.pending) {
+    if (p.type !== 'weapon-mastery' || countOf(p, s) - readIds(currentValue(p, c)).length <= 0) continue;
+    let opts = [];
+    try { opts = optionsFor(p, { char: c, sheet: s }); } catch { opts = []; }
+    for (const o of opts) if (!o.disabled && !out[o.id]) out[o.id] = p;
+  }
+  return out;
+}
+
 function attacks(c, s) {
   const favs = favSet(c, 'items');
   const rows = favoritesFirst(s.attacks, (a) => a.uid && favs.has(a.uid));
+  const masteryRoom = masteryRoomOf(c, s);
   return section('attacks', 'Attacks', {
     iconName: 'sword',
     actions: [h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => addItems(['weapon']) }, icon('plus'), 'Weapon')],
@@ -1007,11 +1020,17 @@ function attacks(c, s) {
       const item = a.uid ? c.inventory.find((i) => i.uid === a.uid) : null;
       const entry = item ? findEntry(item.kind, item.ref) : null;
       const m = a.mastery && typeof a.mastery === 'object' ? a.mastery : a.mastery ? masteryInfo(a.mastery) : null;
+      // no mastery yet, but an open Weapon Mastery choice can take this weapon: "+ Choose" in its Mastery cell
+      const canMaster = !m && item && masteryRoom[item.ref];
+      const masterBtn = (fk) => h('button', {
+        class: 'ch-prof-open', type: 'button', 'data-fk': `atk-master-${fk}-${a.uid}`, title: `${choiceLabel(canMaster)}: you can master ${a.name} (${prettify(entry?.mastery || '')})`,
+        'aria-label': `${choiceLabel(canMaster)}: you can master ${a.name}. Choose`, onclick: () => openChoice(canMaster),
+      }, icon('plus'), 'Choose');
       const range = typeof a.range === 'object' && a.range ? `${a.range.normal}${a.range.long ? `/${a.range.long}` : ''} ft` : a.range || '';
       const notesText = Array.isArray(a.notes) ? a.notes.join(' · ') : a.notes || '';
       const masteryTitle = m ? plain(m.description) || null : null;
       // a narrow window (iPad portrait, phones) drops the last three columns and lists them under the name
-      const more = [range ? h('span', null, range) : null, m && a.uid ? masteryToggle(m, 'atk', a.uid) : m ? h('span', { title: masteryTitle }, `Mastery: ${m.name || prettify(m.id)}`) : null,
+      const more = [range ? h('span', null, range) : null, m && a.uid ? masteryToggle(m, 'atk', a.uid) : m ? h('span', { title: masteryTitle }, `Mastery: ${m.name || prettify(m.id)}`) : canMaster ? h('span', null, 'Mastery: ', masterBtn('more')) : null,
         notesText ? h('span', { class: a.proficient === false ? 'danger-text' : null }, notesText) : null].filter(Boolean);
       const row = h('tr', { 'data-stat': a.uid || (a.unarmed ? 'unarmed' : null), class: a.proficient === false ? 'is-unproficient' : null },
         h('td', { class: 'cell-name' }, a.uid && favs.has(a.uid) ? favMark() : null,
@@ -1022,7 +1041,7 @@ function attacks(c, s) {
           h('span', { class: 'sr-only' }, `Roll to hit with ${a.name} `), adjustedValue(s, `attack:${a.uid || (a.unarmed ? 'unarmed' : '')}`, typeof a.bonus === 'number' ? fmt(a.bonus) : String(a.bonus ?? '')))),
         h('td', { class: 'ch-atk-dmg' }, damageView(s, a, { adjKey: `damage:${a.uid || (a.unarmed ? 'unarmed' : '')}` })),
         h('td', { class: 'cell-muted ch-atk-col' }, range),
-        h('td', { class: 'ch-atk-col' }, m && a.uid ? masteryToggle(m, 'atk', a.uid, { badge: true }) : m ? h('span', { class: 'badge badge-accent', title: masteryTitle }, m.name || prettify(m.id)) : h('span', { class: 'faint' }, '—')),
+        h('td', { class: 'ch-atk-col' }, m && a.uid ? masteryToggle(m, 'atk', a.uid, { badge: true }) : m ? h('span', { class: 'badge badge-accent', title: masteryTitle }, m.name || prettify(m.id)) : canMaster ? masterBtn('col') : h('span', { class: 'faint' }, '—')),
         h('td', { class: ['cell-muted', 'ch-atk-col', a.proficient === false && 'danger-text'] }, notesText));
       // the mastery's rule text, opened from its name (a row of its own under the attack)
       const panel = m && a.uid ? h('tr', { class: 'ch-mastery-row', 'data-mastery-panel': masteryKey('atk', a.uid), hidden: !MASTERY_OPEN.has(masteryKey('atk', a.uid)) },
