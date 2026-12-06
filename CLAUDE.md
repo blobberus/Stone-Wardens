@@ -391,7 +391,13 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   damage is its base roll, then each `attack.extras` bonus (features, feats, traits, masteries, magic and worn items;
   docs/character-model.md "Extra weapon damage") in the bonus color `--ok` (widgets.js `bonusTerm`, `.ch-buff`;
   dashed = only sometimes, not in the roll, named on a line of its own) with a card naming what grants it on hover /
-  focus / tap (the debuff card's machinery). Shown in the Attacks table, the Favorites roll chips (whose damage roll
+  focus / tap (the debuff card's machinery). The base roll's ability modifier is a term too (`baseParts`: "1d8" then
+  "+3" in the text color, `.is-base`, dotted; its card names the ability, score and why: `attack.abilityWhy`); a
+  debuffed base stays one value with the debuff card. In the Attacks table and the inventory (`damageView` `place`)
+  a click / Enter on a part goes to its source (`sourceGo` on `extra.from`): the feature row in Features & traits
+  (`focusFeature`; the Smart view switches to All), the inventory row, the ability box (`focusSection(id, { scope })`)
+  or, for Graze, the mastery text opened in place; on touch the tap opens the card and its "See …" button goes. In
+  roll chips (inside a button) and dialogs the parts only explain. Shown in the Attacks table, the Favorites roll chips (whose damage roll
   adds always-on extra dice), under every inventory weapon (Hit · Damage · Mastery; unequipped ones as if wielded
   alone) and in an owned weapon's modal / Edit dialog. "Mastery: Sap ▾" opens the mastery's rule text in place (a row
   under the attack; open per character and place for the session, `MASTERY_OPEN`).

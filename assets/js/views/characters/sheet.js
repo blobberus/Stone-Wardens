@@ -117,21 +117,23 @@ function replaceChar(next) {
   render();
 }
 
-function focusSection(sec) {
+/** Scroll to a stat / section (`data-stat` / `data-sec` = sec), open what hides it and flash it. opts.scope: look only inside this selector. */
+function focusSection(sec, opts = {}) {
   const a = normalizeAnchor(sec);
   if (!a || !S.root) return;
   const sel = `[data-stat="${CSS.escape(a)}"], [data-sec="${CSS.escape(a)}"]`;
-  let el = S.root.querySelector(sel);
-  if (!el) {
+  const root = opts.scope ? S.root.querySelector(opts.scope) : S.root;
+  let el = root?.querySelector(sel) || null;
+  if (!el && root) {
     const feat = S.sheet.features.find((f) => normalizeAnchor(f.name) === a || f.id === a);
-    if (feat) el = S.root.querySelector(`[data-stat="${CSS.escape(feat.id)}"]`);
+    if (feat) el = root.querySelector(`[data-stat="${CSS.escape(feat.id)}"]`);
   }
   // The Paper Companion lacks it (skills, features…): show the full sheet for this visit, then follow the link
-  if (!el && companionOn()) { S.fullOnce = true; render(); requestAnimationFrame(() => focusSection(sec)); return; }
+  if (!el && companionOn()) { S.fullOnce = true; render(); requestAnimationFrame(() => focusSection(sec, opts)); return; }
   if (!el) return;
   // A link into a folded region (HP controls, trackers, proficiencies) opens it for this session, then is followed.
   const fold = el.closest('[data-fold]');
-  if (fold && !isOpen(fold.dataset.fold)) { FORCED.add(fold.dataset.fold); render(); requestAnimationFrame(() => focusSection(sec)); return; }
+  if (fold && !isOpen(fold.dataset.fold)) { FORCED.add(fold.dataset.fold); render(); requestAnimationFrame(() => focusSection(sec, opts)); return; }
   // Inside the actions window: open its tab first; a whole tab scrolls the window (not its inner panel) into view.
   const panel = el.closest('[role="tabpanel"]');
   if (panel?.hidden) selectTab(panel.dataset.tab);
@@ -847,24 +849,93 @@ function attackChips(a, label) {
 // ---------- weapon damage & mastery ----------
 
 /**
- * An attack's damage: the base roll (die + ability modifier, debuff-aware), then each `attack.extras` bonus in the
- * bonus color with what grants it on hover: flat and same-type ones, the damage type, dice of another type. Extras that
- * apply only sometimes (once per turn, while raging…) follow on a line of their own, named; then the two-handed roll.
+ * An attack's damage: the base roll (the die, then the ability modifier as a term whose card says which ability and
+ * why; a debuffed base stays one value with the debuff card), then each `attack.extras` bonus in the bonus color with
+ * what grants it on hover: flat and same-type ones, the damage type, dice of another type. Extras that apply only
+ * sometimes (once per turn, while raging…) follow on a line of their own, named; then the two-handed roll.
+ * place 'atk' (Attacks table) | 'inv' (inventory): a click on a part goes to its source (feature row, item, ability box,
+ * mastery text); elsewhere (roll chips, dialogs) the parts only explain.
  */
-function damageView(s, a, { adjKey = null, cond = true, versatile = true } = {}) {
+function damageView(s, a, { adjKey = null, cond = true, versatile = true, place = null } = {}) {
   const ex = Array.isArray(a.extras) ? a.extras : [];
   const always = ex.filter((x) => !x.cond);
   const base = a.baseDamage ?? a.damage ?? '';
   const sometimes = cond ? ex.filter((x) => x.cond) : [];
   const two = versatile && a.versatile;
+  const go = (x) => (place ? sourceGo(x, a, place) : null);
+  const term = (x, o = {}) => bonusTerm(x, { ...o, go: go(x) });
+  const debuffed = adjKey && s.adjust?.[adjKey]?.reasons?.length;
   return h('span', { class: 'ch-dmg' },
-    h('span', { class: 'ch-dmg-main' }, adjKey ? adjustedValue(s, adjKey, base) : h('span', { class: 'num' }, String(base)),
-      always.filter((x) => !x.type).map((x) => bonusTerm(x)),
+    h('span', { class: 'ch-dmg-main' }, debuffed ? adjustedValue(s, adjKey, base) : baseParts(s, a, base, go),
+      always.filter((x) => !x.type).map((x) => term(x)),
       a.damageType ? h('span', { class: 'ch-dmg-type' }, prettify(a.damageType)) : null,
-      always.filter((x) => x.type).map((x) => bonusTerm(x))),
-    sometimes.length ? h('span', { class: 'ch-dmg-if' }, sometimes.map((x) => bonusTerm(x, { named: true }))) : null,
+      always.filter((x) => x.type).map((x) => term(x))),
+    sometimes.length ? h('span', { class: 'ch-dmg-if' }, sometimes.map((x) => term(x, { named: true }))) : null,
     two ? h('span', { class: 'ch-dmg-two' }, 'Two-handed: ', h('span', { class: 'num' }, String(a.versatileBase ?? a.versatile)),
-      always.filter((x) => !x.oneHanded && !x.dice && !x.type).map((x) => bonusTerm(x))) : null);
+      always.filter((x) => !x.oneHanded && !x.dice && !x.type).map((x) => term(x))) : null);
+}
+
+/**
+ * The base roll: the die, then the ability modifier as a term ("+3", text color) whose card names the ability, its
+ * score and why that ability ("Finesse weapon: the higher of…"). A flat base (Unarmed Strike: 1 + modifier) is one
+ * term. Falls back to the plain text when the parts don't add up to it (an old sheet without `die`).
+ */
+function baseParts(s, a, base, go) {
+  const mod = a.abilityMod;
+  const ab = ABILITIES.find((x) => x.id === a.ability);
+  const signed = mod > 0 ? `+${mod}` : mod < 0 ? `−${Math.abs(mod)}` : '';
+  const flat = /^\d+$/.test(String(a.die ?? ''));
+  if (!ab || typeof mod !== 'number' || a.die == null || (!flat && String(base).replace('−', '-') !== `${a.die}${signed.replace('−', '-')}`)) return h('span', { class: 'num' }, String(base));
+  const score = s.abilities?.[a.ability]?.score;
+  const x = { key: `ability:${ab.id}`, base: true, label: `${ab.full} modifier`, text: fmt(mod), type: null, cond: false, when: a.abilityWhy || '', from: { ability: ab.id },
+    source: score != null ? `${ab.full} ${score}` : '' };
+  if (flat) return bonusTerm({ ...x, label: a.name || 'Unarmed Strike', text: String(base), source: `${a.die} + ${ab.full} modifier ${fmt(mod)}${score != null ? ` (${ab.full} ${score})` : ''}` }, { go: go(x) });
+  return h('span', { class: 'num ch-dmg-base' }, String(a.die), mod ? bonusTerm(x, { go: go(x) }) : null); // "1d8+3" as one piece
+}
+
+/**
+ * Where a damage part comes from, as bonusTerm's `go` {label, run}: the feature row in Features & traits (`from.feature`,
+ * else the feature it is an option of), the inventory item (`from.item`), the ability box (`from.ability`) or, for
+ * Graze, the attack's mastery text opened in place. Null when that isn't on the sheet.
+ */
+function sourceGo(x, a, place) {
+  const f = x.from;
+  if (!f || !S.sheet) return null;
+  if (f.ability) {
+    const ab = ABILITIES.find((y) => y.id === f.ability);
+    return { label: `${ab?.full || prettify(f.ability)} in Abilities`, run: () => focusSection(f.ability, { scope: '[data-sec="abilities"]' }) };
+  }
+  if (f.feature) {
+    const byId = (id) => id && S.sheet.features.find((y) => (y.id || y.name) === id);
+    const feat = byId(f.feature) || byId(f.parent);
+    return feat ? { label: `${feat.name} in Features & traits`, run: () => focusFeature(feat.id || feat.name) } : null;
+  }
+  if (f.item) {
+    const it = (S.char?.inventory || []).find((i) => i.uid === f.item);
+    const name = (S.sheet.items || []).find((i) => i.uid === f.item)?.name || it?.name || 'the item'; // resolved (a "Weapon +1" has no name of its own)
+    return it ? { label: `${name} in Inventory`, run: () => focusSection(f.item, { scope: '[data-sec="inventory"]' }) } : null;
+  }
+  if (f.mastery && a.mastery && a.uid) return { label: `${a.mastery.name || prettify(a.mastery.id)} (the mastery)`, run: () => openMastery(place, a.uid) };
+  return null;
+}
+
+/** A feature row, scrolled to, opened and flashed; the Smart view may not list it, so the All view comes up first. */
+function focusFeature(fid) {
+  const sel = `[data-sec="features"] [data-stat="${CSS.escape(fid)}"]`;
+  if (!S.root?.querySelector(sel) && !companionOn() && featView().view === 'smart') setFeatView({ view: 'all' });
+  focusSection(fid, { scope: '[data-sec="features"]' });
+}
+
+/** Open an attack's mastery text in place (place 'atk' | 'inv') and bring it into view. */
+function openMastery(place, uid) {
+  const key = masteryKey(place, uid);
+  if (!MASTERY_OPEN.has(key)) toggleMastery(key);
+  const panel = S.root?.querySelector(`[data-mastery-panel="${CSS.escape(key)}"]`);
+  if (!panel) return;
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  panel.classList.remove('ch-flash');
+  void panel.offsetWidth;
+  panel.classList.add('ch-flash');
 }
 
 /** Roll an attack's damage into a toast: the roll with its flat bonuses, plus each always-on extra die (Radiant Strikes…). */
@@ -917,7 +988,7 @@ function weaponStatsLine(s, it, ws) {
   return [
     h('div', { class: ['ch-inv-stats', ws.unequipped && 'is-unequipped'], title: ws.unequipped ? 'Not equipped: as if you wielded it on its own' : null },
       h('span', { class: 'ch-inv-stat' }, h('span', { class: 'ch-inv-stat-k' }, 'Hit'), k ? adjustedValue(s, `attack:${k}`, fmt(ws.bonus)) : h('span', { class: 'num' }, fmt(ws.bonus))),
-      h('span', { class: 'ch-inv-stat ch-inv-stat-dmg' }, h('span', { class: 'ch-inv-stat-k' }, 'Damage'), damageView(s, ws, { adjKey: k ? `damage:${k}` : null })),
+      h('span', { class: 'ch-inv-stat ch-inv-stat-dmg' }, h('span', { class: 'ch-inv-stat-k' }, 'Damage'), damageView(s, ws, { adjKey: k ? `damage:${k}` : null, place: 'inv' })),
       ws.mastery ? masteryToggle(ws.mastery, 'inv', it.uid) : null),
     ws.mastery ? masteryText(ws.mastery, 'inv', it.uid) : null];
 }
@@ -1039,7 +1110,7 @@ function attacks(c, s) {
           more.length ? h('div', { class: 'ch-atk-more' }, more) : null),
         h('td', { class: 'num' }, h('button', { class: 'ch-link-btn num ch-bonus', type: 'button', onclick: () => rollToast(`${a.name} to hit`, a.bonus) },
           h('span', { class: 'sr-only' }, `Roll to hit with ${a.name} `), adjustedValue(s, `attack:${a.uid || (a.unarmed ? 'unarmed' : '')}`, typeof a.bonus === 'number' ? fmt(a.bonus) : String(a.bonus ?? '')))),
-        h('td', { class: 'ch-atk-dmg' }, damageView(s, a, { adjKey: `damage:${a.uid || (a.unarmed ? 'unarmed' : '')}` })),
+        h('td', { class: 'ch-atk-dmg' }, damageView(s, a, { adjKey: `damage:${a.uid || (a.unarmed ? 'unarmed' : '')}`, place: 'atk' })),
         h('td', { class: 'cell-muted ch-atk-col' }, range),
         h('td', { class: 'ch-atk-col' }, m && a.uid ? masteryToggle(m, 'atk', a.uid, { badge: true }) : m ? h('span', { class: 'badge badge-accent', title: masteryTitle }, m.name || prettify(m.id)) : canMaster ? masterBtn('col') : h('span', { class: 'faint' }, '—')),
         h('td', { class: ['cell-muted', 'ch-atk-col', a.proficient === false && 'danger-text'] }, notesText));

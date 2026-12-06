@@ -104,16 +104,27 @@ function hideAdj(el) {
   if (adjCard.el) adjCard.el.hidden = true;
 }
 
-/** Card of a bonus term (attack.extras): what it is, where it comes from, when it applies, whether it is in the roll. */
-function tipBody(x) {
+/**
+ * Card of a bonus term (attack.extras, or the damage's ability modifier): what it is, where it comes from, when it
+ * applies, whether it is in the roll; then where it lives on the sheet ("Click: see Dueling in Features & traits"; on
+ * touch a button, since the tap opened the card).
+ */
+function tipBody(x, el) {
   const what = `${x.text}${x.type ? ` ${prettify(x.type)}` : ''}`;
+  const go = canGo(el) ? el._go : null;
   return [
-    h('div', { class: 'ch-adj-title' }, x.label, ' ', h('span', { class: 'num ch-tip-amt' }, what)),
+    h('div', { class: 'ch-adj-title' }, x.label, ' ', h('span', { class: ['num', 'ch-tip-amt', x.base && 'is-base'] }, what)),
     x.source ? h('div', { class: 'ch-tip-src' }, x.source) : null,
     x.when ? h('div', { class: 'ch-tip-when' }, x.when) : null,
-    h('div', { class: 'ch-tip-foot' }, x.miss ? 'Dealt when the attack misses.' : x.cond ? 'Not in the damage roll: add it when it applies.' : 'Included in the damage roll.'),
+    h('div', { class: 'ch-tip-foot' }, x.miss ? 'Dealt when the attack misses.' : x.cond ? 'Not in the damage roll: add it when it applies.' : x.note || 'Included in the damage roll.'),
+    go ? (adjCard.via === 'touch'
+      ? h('button', { class: 'btn btn-sm ch-tip-go', type: 'button', onclick: () => { hideAdj(); go.run(); } }, `See ${go.label}`, icon('chevron-right', 14))
+      : h('div', { class: 'ch-tip-go' }, `${adjCard.via === 'focus' ? 'Enter' : 'Click'}: see ${go.label}`)) : null,
   ];
 }
+
+/** A term can take you to its source unless it sits in a roll button or link (there a click rolls / follows that). */
+const canGo = (el) => !!el?._go && !el.parentElement?.closest('button, a');
 
 function showAdj(el, via = 'pointer') {
   const a = el?._adj;
@@ -121,7 +132,7 @@ function showAdj(el, via = 'pointer') {
   adjCard.via = via;
   if (!adjCard.el || !adjCard.el.isConnected) adjCard.el = overlayRoot().appendChild(h('div', { class: 'ch-adj-card', role: 'tooltip', hidden: true }));
   const card = adjCard.el;
-  card.replaceChildren(...(el._tip ? tipBody(el._tip) : adjBody(a)).filter(Boolean));
+  card.replaceChildren(...(el._tip ? tipBody(el._tip, el) : adjBody(a)).filter(Boolean));
   card.hidden = false;
   adjCard.target = el;
   const r = el.getBoundingClientRect();
@@ -146,7 +157,7 @@ function wireAdj() {
     if (el) showAdj(el, 'focus');
   });
   document.addEventListener('focusout', (e) => { if (adjCard.target && e.target instanceof Element && (e.target === adjCard.target || e.target.contains(adjCard.target))) hideAdj(); });
-  document.addEventListener('pointerdown', (e) => { if (adjCard.target && !adjCard.target.contains(e.target)) hideAdj(); }, true);
+  document.addEventListener('pointerdown', (e) => { if (adjCard.target && !adjCard.target.contains(e.target) && !adjCard.el?.contains(e.target)) hideAdj(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideAdj(); });
   // A card opened from the keyboard follows its value while the view scrolls (Tab scrolls it into view); others close.
   let raf = 0;
@@ -181,10 +192,11 @@ function wireCard(el) {
   wireAdj();
   el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') showAdj(el); });
   el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hideAdj(el); });
-  el.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { if (adjCard.target === el) hideAdj(); else showAdj(el); } });
+  el.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { if (adjCard.target === el) hideAdj(); else showAdj(el, 'touch'); } });
   queueMicrotask(() => {
     // Inside a roll button the button takes the focus; a stray card from a re-render is dropped.
     if (el.parentElement?.closest('button, a, [tabindex]')) el.removeAttribute('tabindex');
+    else if (canGo(el)) el.setAttribute('role', 'button');
     if (adjCard.target && !adjCard.target.isConnected) hideAdj();
   });
   return el;
@@ -192,15 +204,25 @@ function wireCard(el) {
 
 /**
  * A bonus added to a stat by a feature, feat, trait, mastery or item (an `attack.extras` entry {key, label, source,
- * text, type, cond, when}): drawn in the bonus color (`.ch-buff`; `.is-cond` = only sometimes, not in the roll), with a
- * card naming what grants it while hovered or focused (tap on touch). named: the label follows the number.
+ * text, type, cond, when, note}): drawn in the bonus color (`.ch-buff`; `.is-cond` = only sometimes, not in the roll;
+ * `x.base`: the damage's own ability modifier, `.is-base`, in the text color), with a card naming what grants it while
+ * hovered or focused (tap on touch). named: the label follows the number. go {label, run}: a click (Enter) on it goes
+ * to its source on the sheet; on touch the tap opens the card and its "See …" button goes.
  */
-export function bonusTerm(x, { named = false, className } = {}) {
+export function bonusTerm(x, { named = false, className, go = null } = {}) {
   const what = `${x.text}${x.type ? ` ${prettify(x.type)}` : ''}`;
-  const el = h('span', { class: ['ch-buff', x.cond && 'is-cond', className], tabindex: '0', 'data-buff': x.key },
+  const el = h('span', { class: ['ch-buff', x.cond && 'is-cond', x.base && 'is-base', go && 'can-go', className], tabindex: '0', 'data-buff': x.key },
     what, named ? h('span', { class: 'ch-buff-name' }, ` ${x.label}`) : null,
     h('span', { class: 'sr-only' }, ` (${named ? '' : `${x.label}, `}${x.source || ''}${x.cond ? '; when it applies' : ''})`));
   el._tip = x;
+  if (go) {
+    el._go = go;
+    el.addEventListener('pointerdown', (e) => { el._pointer = e.pointerType; });
+    const follow = (e) => { e.preventDefault(); e.stopPropagation(); hideAdj(); go.run(); };
+    // touch: the tap opens the card (wireCard), whose button goes
+    el.addEventListener('click', (e) => { if (canGo(el) && el._pointer !== 'touch') follow(e); });
+    el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && canGo(el)) follow(e); });
+  }
   return wireCard(el);
 }
 
