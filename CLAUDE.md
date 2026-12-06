@@ -370,10 +370,13 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   sheet marks the exact cells: ability boxes that can still take an open increase (`abilityRoom`: warning edge, "+" in
   the name band; 3 × 2 phone boxes switch to STR… while one is marked), skills an open skill choice can take
   (`skillRoom`: "+" for the hollow mark; Expertise rings the proficient ones; "any skill" choices with more than 10
-  options mark none), and "+ n to choose" chips on the Languages / Tools / Weapons rows. Spells: a caster count under
-  its limit reads "Cantrips 0/3 · 3 to learn" (warning color, opens Add spells for that class); the Spells tab and Edit
-  all's Spells nav item carry the total to pick. The level-up toast names what the new level left open
-  (`leftOpenText`, onApply's `{ leftOpen }`); roster badges say "n choices open" and name them in the tooltip.
+  options mark none), "+ n to choose" chips on the Languages / Tools / Weapons rows, and "+ Choose" in an attack's
+  empty Mastery cell when an open Weapon Mastery choice can take that weapon (`masteryRoomOf`); the section bar dots
+  the chips whose section has something open. Spells: a caster count under its limit reads "Cantrips 0/3 · 3 to
+  learn" (warning color, opens Add spells for that class); the Spells tab and Edit all's Spells nav item carry the
+  total to pick. The level-up toast names what the new level left open (`leftOpenText`, onApply's `{ leftOpen }`);
+  roster badges say "n choices open" and name them in the tooltip; the printouts list them under the header
+  (print-model.js `open`: "Still to choose", two lines at most, then "and N more").
 - Details in choosers: every row of the compendium picker (Add spells, inventory, Edit all feats/spells) and of a
   `pickFromList` with a `details(item)` option (choices.js spell / feat / weapon / tool picks, the ASI-or-feat feat
   list, the builder's caster picks, Edit all weapon / tool proficiencies) ends in a "Details" button (ui.js
