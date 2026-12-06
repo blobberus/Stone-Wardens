@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/library/gear/owlbear-hide-zd59.json",
+      "title": "owlbear hide",
+      "label": "Compendium entry",
+      "href": "#/compendium/gear/owlbear-hide-zd59",
+      "at": "2026-12-06T22:03:28.601Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/locations/stone-temple-qxic.json",
       "title": "Stone Temple",
       "label": "Map place",

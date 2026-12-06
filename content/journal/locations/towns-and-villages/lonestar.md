@@ -2,7 +2,7 @@
 title: Lonestar
 author: Blobberus
 created: '2026-12-05T22:28:58.580Z'
-updated: '2026-12-06T22:01:37.956Z'
+updated: '2026-12-06T22:03:19.054Z'
 images:
   - src: content/media/journal/lonestar-images-4qit.jpg
     caption: Birdseye view of Lonestar
@@ -14,7 +14,7 @@ Lonestar is an ancient hunting town established during the southern expansion of
 Lonestar is the southermost settlement of the [[Kingdom of Caspernos]]. Due to Lonestar being isolated, it's townsmaster [[Harbin Wester]] placed a spell of concealment that wards off explorers and non locals about its presence. It is a small town and holds no significant landmarks.
 
 **Economy & Culture:**
-Lonestar is largely a farming and hunting village. Their economy heavily relies on trade with neighboring villages and coin from Wyvernthor. Their exports include crops like: barley, wheat, and potatoes and game hide such as: [[gear:Bear hide]], boar hide, owlbear hide. 
+Lonestar is largely a farming and hunting village. Their economy heavily relies on trade with neighboring villages and coin from Wyvernthor. Their exports include crops like: barley, wheat, and potatoes and game hide such as: [[gear:Bear hide]], boar hide, [[gear:owlbear hide]]. 
 
 Their economy being reliant on nature has built a culture of peace and hunters. Most people being farmers and hunters with local shops, venturing out of the town is seldom seen aside from special guests and merchants.
 
