@@ -339,7 +339,12 @@ function nav(s) {
   const el = h('nav', { class: ['ch-nav', comp && 'is-companion', NAV.stuck && 'is-stuck'], 'aria-label': comp ? 'Paper Companion sections' : 'Sheet sections' },
     h('a', { class: 'btn-icon btn-sm ch-nav-back', href: href(VIEW), title: 'All characters', 'aria-label': 'All characters' }, icon('chevron-left')),
     comp ? h('span', { class: 'ch-nav-mode', title: 'Only what changes in play. Everything else is on the full sheet and the printed Major points.' }, icon('companion'), 'Paper Companion') : null,
-    h('div', { class: 'ch-nav-chips' }, items.map(([id, label]) => h('button', { class: 'chip', type: 'button', onclick: () => goSection(id) }, label))),
+    h('div', { class: 'ch-nav-chips' }, items.map(([id, label]) => {
+      // a dot on the chips whose section has open choices (or spells to pick), so they show from anywhere on the sheet
+      const n = comp ? 0 : id === 'spells' ? spellsToPickCount(c, s) : ['abilities', 'skills', 'features'].includes(id) ? s.pending.filter((p) => choiceHome(p) === id).length : 0;
+      return h('button', { class: ['chip', n && 'has-open'], type: 'button', title: n ? `${n} ${id === 'spells' ? 'to pick' : 'open'} here` : null, onclick: () => goSection(id) },
+        label, n ? [h('span', { class: 'ch-nav-dot', 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, ` (${n} ${id === 'spells' ? 'to pick' : 'open'})`)] : null);
+    })),
     h('button', {
       class: 'ch-nav-who', type: 'button', title: 'Back to the top',
       onclick: () => (S.root.closest('.view') || window).scrollTo({ top: 0, behavior: 'smooth' }),
@@ -805,10 +810,13 @@ function actionTabs(c, s) {
     list.map(([id, , el]) => h('div', { class: 'ch-tabs-panel', role: 'tabpanel', id: `ch-tabp-${id}`, 'aria-labelledby': `ch-tab-${id}`, 'data-tab': id, hidden: id !== cur }, el)));
 }
 
+/** Cantrips / prepared spells still to pick: the caster line's open counts, summed over casters. */
+const spellsToPickCount = (c, s) => s.spellcasting.reduce((k, sc) => k + (sc.cantrips ? Math.max(0, sc.cantrips - casterCantrips(c, sc)) : 0)
+  + (sc.prepared ? Math.max(0, sc.prepared - casterPrepared(c, sc)) : 0), 0);
+
 /** "Spells" with a count of the cantrips / prepared spells still to pick (the caster line's open counts), seen from any tab. */
 function spellsTabLabel(c, s) {
-  const n = s.spellcasting.reduce((k, sc) => k + (sc.cantrips ? Math.max(0, sc.cantrips - casterCantrips(c, sc)) : 0)
-    + (sc.prepared ? Math.max(0, sc.prepared - casterPrepared(c, sc)) : 0), 0);
+  const n = spellsToPickCount(c, s);
   if (!n) return 'Spells';
   return ['Spells', h('span', { class: 'badge badge-warn ch-tab-need', title: `${n} spell${n === 1 ? '' : 's'} still to pick` }, String(n))];
 }
