@@ -4,10 +4,11 @@
     "qty": null,
     "unit": "gp"
   },
-  "weight": null,
+  "weight": 50,
   "description": "",
   "id": "bear-hide-rd8e",
   "name": "Bear hide",
   "created": "2026-11-13T04:35:17.722Z",
-  "updated": "2026-11-13T04:35:17.722Z"
+  "updated": "2026-12-06T22:09:11.368Z",
+  "createdBy": "Blobberus"
 }
