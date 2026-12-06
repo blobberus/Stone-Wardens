@@ -2,26 +2,26 @@
   "id": "survive-the-night-o89v",
   "title": "Survive the Night",
   "type": "minor",
-  "status": "active",
+  "status": "completed",
   "parent": "an-unusual-calling-n4i5",
   "characters": [],
   "objectives": [
     {
       "id": "o1",
       "text": "Survive the night's dangers",
-      "done": false
+      "done": true
     },
     {
       "id": "o2",
       "text": "Find shelter",
-      "done": false
+      "done": true
     }
   ],
   "description": "This strange place holds dangerous secrets too risky to discover. Use your knowledge, stealth, for fighting prowess to survive the night.",
   "rewards": "",
   "image": null,
   "created": "2026-10-26T01:37:01.542Z",
-  "updated": "2026-10-26T01:38:50.174Z",
+  "updated": "2026-12-06T21:55:36.034Z",
   "createdBy": "Blobberus",
   "order": null
 }
