@@ -1,0 +1,22 @@
+{
+  "id": "minor-quest-bza8",
+  "title": "The Stone Temple",
+  "type": "minor",
+  "status": "active",
+  "parent": "an-unusual-calling-n4i5",
+  "characters": [],
+  "objectives": [
+    {
+      "id": "o1",
+      "text": "Go to the Stone Temple to seek answers",
+      "done": false
+    }
+  ],
+  "description": "",
+  "rewards": "",
+  "image": null,
+  "created": "2026-10-26T01:40:11.624Z",
+  "updated": "2026-10-26T01:41:44.979Z",
+  "createdBy": "Blobberus",
+  "order": null
+}

@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/quests/minor-quest-bza8.json",
+      "title": "The Stone Temple",
+      "label": "Quest",
+      "href": "#/quests/minor-quest-bza8",
+      "at": "2026-12-06T21:55:41.463Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/quests/survive-the-night-o89v.json",
       "title": "Survive the Night",
       "label": "Quest",
