@@ -336,7 +336,9 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   setting `chHpOpen`): they never widen the HP column (`.ch-hp-edit` is an inline-size container; their own widths once
   pushed the box to ~560 px and squeezed the name to one letter). With over 640 px of header the open box asks 216 px
   (236 on touch, where Death saves then stack their label over the boxes, so the name, action row and stat boxes stay
-  put); on phones touch Death saves stack too, and Damage | Heal wrap under the amount in a narrow box.
+  put); on phones touch Death saves stack too, and Damage | Heal wrap under the amount in a narrow box. Compact: labels
+  in one row, the inputs in the next, every control 28 px (36 on touch). Open box (mouse / touch): desktop 216 × 127 /
+  236 × 157, phone 250 × 127 / 217 × 157; before the fix ~560 × 142 / ~540 × 167, phone 250 × 152 / 157 × 192.
   The sticky section bar under it is 39 px (28 px chips; 36 px on touch); once it is stuck (watched on the bar itself)
   it shows "Name ♥ HP AC" (the name gives way first; "· Player" too on windows over 1100 px).
   Measured (header height, mouse / touch): desktop 1400 px 96 / 106, iPad landscape beside the sidebar 130 / 148

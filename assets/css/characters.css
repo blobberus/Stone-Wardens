@@ -340,7 +340,7 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
 .ch-hp-now { font: 700 1.375rem / 1 var(--font-body); white-space: nowrap; }
 .ch-hp-max { font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); }
 .ch-hp-temp { margin-top: -2px; color: var(--info); text-align: right; }
-.ch-hp-edit { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.ch-hp-edit { display: flex; flex-direction: column; gap: 4px; }
 .ch-hp-edit[hidden] { display: none; }
 /* Shown only while the trackers panel is hidden: chips for anything active */
 .ch-hp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
@@ -381,9 +381,14 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
   }
 }
 /* Labels in the first row, inputs in the second: a label that wraps (Temp / HP) keeps its input in line */
-.ch-hp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; align-items: end; }
-.ch-hp-lbl { min-width: 0; font: 500 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); }
-.ch-hp-edit .input { min-width: 0; padding-inline: 6px; }
+.ch-hp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px 4px; align-items: end; }
+.ch-hp-lbl { min-width: 0; font: 500 var(--text-xs) / 1.15 var(--font-ui); color: var(--ink-muted); }
+/* Compact: every control as tall as the header's action row (28 px; 36 on touch, where they stay finger-sized) */
+.ch-hp-edit .input { min-width: 0; min-height: 0; height: 28px; padding-block: 0; padding-inline: 6px; }
+.ch-hp-edit .btn { min-height: 0; height: 28px; }
+@media (pointer: coarse) {
+  .ch-hp-edit :is(.input, .btn) { height: 36px; }
+}
 /* No spin buttons: they covered the digits and the "Amount" placeholder in these small boxes (arrow keys still step) */
 .ch-hp-edit input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ch-hp-edit input[type="number"]::-webkit-inner-spin-button,
