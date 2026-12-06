@@ -332,6 +332,11 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   orientations, sidebar open and collapsed) and phone widths, with a mouse and with touch emulation (CDP
   `Emulation.setTouchEmulationEnabled`: the `pointer: coarse` sizes differ), with big HP (119 / 120 + temp) and a wide
   skin font: nothing in the header may be cut or overflow.
+  The HP box's chevron opens its controls (sheet.js `hpWidget`: Current / Temp HP / HP lost, Amount, Damage / Heal;
+  setting `chHpOpen`): they never widen the HP column (`.ch-hp-edit` is an inline-size container; their own widths once
+  pushed the box to ~560 px and squeezed the name to one letter). With over 640 px of header the open box asks 216 px
+  (236 on touch, where Death saves then stack their label over the boxes, so the name, action row and stat boxes stay
+  put); on phones touch Death saves stack too, and Damage | Heal wrap under the amount in a narrow box.
   The sticky section bar under it is 39 px (28 px chips; 36 px on touch); once it is stuck (watched on the bar itself)
   it shows "Name ♥ HP AC" (the name gives way first; "· Player" too on windows over 1100 px).
   Measured (header height, mouse / touch): desktop 1400 px 96 / 106, iPad landscape beside the sidebar 130 / 148

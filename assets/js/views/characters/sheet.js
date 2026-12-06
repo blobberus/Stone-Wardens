@@ -477,17 +477,23 @@ function hpWidget(c, s) {
         hpText(hpShown(cur, temp)), h('span', { class: 'ch-hp-max' }, ' / ', adjustedValue(s, 'hpMax', String(max))))),
     hpBar(cur, max, temp),
     temp ? h('div', { class: 'ch-hp-temp ui text-xs' }, cur < 0 ? `+${temp} temporary` : `includes ${temp} temporary`) : null,
+    // The labels share one row and the inputs the next (a label that wraps never pushes its input out of line);
+    // characters.css keeps this panel from widening the header's HP column.
     h('div', { class: 'ch-hp-edit', id: 'ch-hp-edit', hidden: !open },
       h('div', { class: 'ch-hp-grid' },
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Current'),
-          numberInput(cur, (v) => mutate((x) => { x.hp.current = Math.min(max, v ?? max); }), { class: 'input input-sm', max, 'data-fk': 'hp-cur' })),
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Temp HP'),
-          numberInput(temp, (v) => mutate((x) => { x.hp.temp = Math.max(0, v || 0); }), { class: 'input input-sm', min: 0, 'data-fk': 'hp-temp' })),
-        h('label', { class: 'field', title: 'Damage taken: hit point maximum minus current hit points' }, h('span', { class: 'field-label' }, 'HP lost'),
-          numberInput(Math.max(0, max - cur), (v) => mutate((x) => { x.hp.current = max - Math.max(0, v || 0); }), { class: 'input input-sm', min: 0, 'data-fk': 'hp-dmg' }))),
+        h('label', { class: 'ch-hp-lbl', for: 'ch-hp-cur' }, 'Current'),
+        h('label', { class: 'ch-hp-lbl', for: 'ch-hp-temp' }, 'Temp HP'),
+        h('label', { class: 'ch-hp-lbl', for: 'ch-hp-lost', title: 'Damage taken: hit point maximum minus current hit points' }, 'HP lost'),
+        numberInput(cur, (v) => mutate((x) => { x.hp.current = Math.min(max, v ?? max); }), { class: 'input input-sm', id: 'ch-hp-cur', max, 'data-fk': 'hp-cur' }),
+        numberInput(temp, (v) => mutate((x) => { x.hp.temp = Math.max(0, v || 0); }), { class: 'input input-sm', id: 'ch-hp-temp', min: 0, 'data-fk': 'hp-temp' }),
+        numberInput(Math.max(0, max - cur), (v) => mutate((x) => { x.hp.current = max - Math.max(0, v || 0); }), {
+          class: 'input input-sm', id: 'ch-hp-lost', min: 0, title: 'Damage taken: hit point maximum minus current hit points', 'data-fk': 'hp-dmg',
+        })),
+      // Amount | Damage Heal on one line; in a narrow box the two buttons wrap together under the amount
       h('div', { class: 'ch-hp-actions' }, amount,
-        h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: doDamage, 'data-fk': 'hp-dmg-btn' }, 'Damage'),
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: doHeal, 'data-fk': 'hp-heal-btn' }, 'Heal'))),
+        h('span', { class: 'ch-hp-btns' },
+          h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: doDamage, 'data-fk': 'hp-dmg-btn' }, 'Damage'),
+          h('button', { class: 'btn btn-sm', type: 'button', onclick: doHeal, 'data-fk': 'hp-heal-btn' }, 'Heal')))),
     active.length ? h('div', { class: 'ch-hp-foot' }, active) : null);
 }
 

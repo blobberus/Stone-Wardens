@@ -357,11 +357,47 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
 .ch-dsbox .ch-ds .checkbox { width: 15px; height: 15px; }
 .ch-trk-toggle .icon, .ch-trk-show .icon { width: 15px; height: 15px; }
 .ch-hp-foot .ch-trk-show { gap: 5px; color: var(--ink-muted); }
-.ch-hp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.ch-hp-grid .field { gap: 2px; }
-.ch-hp-grid .field-label { font-size: var(--text-xs); line-height: 1.2; color: var(--ink-muted); }
-.ch-hp-actions { display: flex; gap: 6px; }
-.ch-hp-amt { flex: 1 1 auto; min-width: 0; }
+/* The open HP controls (sheet.js hpWidget). Opening them never widens the header's HP column: the panel is an
+   inline-size container, so it adds nothing to the box's width and fits the box instead (the inputs' own widths used
+   to push the box to ~560 px, squeezing the name to one letter, the action row to a column, or the box over the
+   portrait on touch). Where the header has room the open box asks a little more width (the name's column gives it);
+   in a narrow box (phones beside Death saves) Damage | Heal wrap together under the amount. */
+.ch-hp-edit { container: ch-hpedit / inline-size; }
+@container ch-head (min-width: 641px) {
+  .ch-head .ch-hp.is-open { min-width: 216px; }
+}
+/* Touch: while the controls are open their row is taller anyway, so the Death saves box stacks its label over its
+   boxes again (as with a mouse) and the HP box takes the room that frees: the name, the action row and the stat boxes
+   stay where they were. Only where Death saves share the HP row (not at 521-640 px, where they sit by the name). */
+@media (pointer: coarse) {
+  @container ch-head (min-width: 641px) {
+    .ch-head .ch-hp.is-open { min-width: 236px; }
+    .ch-head-grid:has(.ch-hp.is-open) > .ch-dsbox { flex-direction: column; gap: 2px; padding: 3px 9px; }
+    .ch-head-grid:has(.ch-hp.is-open) > .ch-dsbox > .ch-stat-label { width: auto; white-space: nowrap; text-align: center; }
+  }
+  @container ch-head (max-width: 520px) {
+    .ch-head-grid:has(.ch-hp.is-open) > .ch-dsbox { flex-direction: column; gap: 2px; padding: 3px 9px; }
+    .ch-head-grid:has(.ch-hp.is-open) > .ch-dsbox > .ch-stat-label { width: auto; white-space: nowrap; text-align: center; }
+  }
+}
+/* Labels in the first row, inputs in the second: a label that wraps (Temp / HP) keeps its input in line */
+.ch-hp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; align-items: end; }
+.ch-hp-lbl { min-width: 0; font: 500 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); }
+.ch-hp-edit .input { min-width: 0; padding-inline: 6px; }
+/* No spin buttons: they covered the digits and the "Amount" placeholder in these small boxes (arrow keys still step) */
+.ch-hp-edit input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.ch-hp-edit input[type="number"]::-webkit-inner-spin-button,
+.ch-hp-edit input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ch-hp-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.ch-hp-amt { flex: 999 1 calc(3.4em + 14px); } /* wide enough for "Amount", then it takes the slack */
+.ch-hp-btns { display: flex; flex: 1 0 auto; gap: 4px; }
+.ch-hp-btns > .btn { flex: 1 0 auto; padding-inline: 8px; }
+/* The narrowest box (a 320 px touch phone): smaller labels so "Current" fits its column */
+@container ch-hpedit (max-width: 150px) {
+  .ch-hp-lbl { font-size: 0.6875rem; letter-spacing: -0.01em; }
+  .ch-hp-grid { column-gap: 3px; }
+  .ch-hp-edit .input { padding-inline: 4px; }
+}
 
 /* Ability scores | hit dice & conditions (shown by default) in one row, same panel chrome and height; the panel
    drops below the scores when the row is too narrow for both. A size container (rail or full sidebar). */
@@ -1076,7 +1112,6 @@ div.ch-optcard { cursor: default; }
   .ch-step:not(.is-active) .ch-step-label { display: none; }
   .ch-coins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ch-mod-grid-6, .ch-mod-grid-7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ch-hp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ch-nav { gap: var(--space-2); }
   .ch-nav-player { display: none; } /* phones: the name only */
   .ch-nav.is-stuck .ch-nav-who { max-width: 52%; font-size: var(--text-sm); gap: 8px; }
