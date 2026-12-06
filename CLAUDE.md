@@ -362,6 +362,18 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   the top lists every open choice as a jump, each nav badge counts the open choices its section shows, and the sticky
   bar's "Next choice" walks them in page order (wraps; icon-only in a narrow bar, container `ch-savebar`). A spell
   pick from the character's own spells with none to offer says what to learn first (choices.js `emptyHint`).
+  Where a choice is made away from its boxes or below long lists, choices.js `openChoicesLine(list, char, root,
+  { go, box })` names the open ones ("To choose: …", each a jump via `revealChoice(box)`: centre, flash, focus): the
+  level-up dialog (top; its footer also has "Go to choice" / "Next choice" with the count, icon-only on a phone), the
+  builder's species / background / ability-scores steps (its summary names the steps with open choices), and Edit
+  all's Ability scores and Proficiencies (strips, `box: false`, jumping to Species & background or Choices). The
+  sheet marks the exact cells: ability boxes that can still take an open increase (`abilityRoom`: warning edge, "+" in
+  the name band; 3 × 2 phone boxes switch to STR… while one is marked), skills an open skill choice can take
+  (`skillRoom`: "+" for the hollow mark; Expertise rings the proficient ones; "any skill" choices with more than 10
+  options mark none), and "+ n to choose" chips on the Languages / Tools / Weapons rows. Spells: a caster count under
+  its limit reads "Cantrips 0/3 · 3 to learn" (warning color, opens Add spells for that class); the Spells tab and Edit
+  all's Spells nav item carry the total to pick. The level-up toast names what the new level left open
+  (`leftOpenText`, onApply's `{ leftOpen }`); roster badges say "n choices open" and name them in the tooltip.
 - Details in choosers: every row of the compendium picker (Add spells, inventory, Edit all feats/spells) and of a
   `pickFromList` with a `details(item)` option (choices.js spell / feat / weapon / tool picks, the ASI-or-feat feat
   list, the builder's caster picks, Edit all weapon / tool proficiencies) ends in a "Details" button (ui.js
