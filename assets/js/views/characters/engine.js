@@ -52,6 +52,7 @@ export { isBonusActionSpell, bonusActionOptions, bonusActionFeatures, featureHea
 export { entryFit, weaponFit, armorFit, toolFit, focusFor, attunementFit, spellFit } from './engine-prof.js';
 export { TAGS, TAG_IDS, featureTags, normalizeTags, customAbilityRecords, tagFeatures, advantageSources, attacksPerAction } from './engine-tags.js';
 export { FAV_KINDS, featureFavKey, spellFavKey, customAbilityIds, normalizeFavorites, isFavorite, toggleFavorite, hasFavorites, favoritesFirst, removeAbilityFavorites, dropSpellFavorite } from './engine-favs.js';
+export { hpCurrent, hpDown, hpText, hpShown, damageHp, healHp } from './engine-hp.js';
 export const ENGINE_VERSION = 1;
 
 const ensureRules = (rules) => (rules && rules.classById ? rules : buildRules(rules || {}));
@@ -304,7 +305,7 @@ export function applyLevelUp(char, rules, classId, opts = {}) {
   for (const [k, v] of Object.entries(isObj(opts?.choices) ? opts.choices : {})) next = setChoiceRaw(next, k, v);
   const after = compute(next, R).sheet.hpMax;
   const cur = c.hp?.current == null || c.hp?.current === '' ? before : toNum(c.hp.current);
-  next.hp = { ...(isObj(next.hp) ? next.hp : {}), current: Math.max(0, Math.min(after, cur + (after - before))), temp: toNum(next.hp?.temp) };
+  next.hp = { ...(isObj(next.hp) ? next.hp : {}), current: Math.min(after, cur + (after - before)), temp: toNum(next.hp?.temp) };
   // levelOrder: which class each gained level went to (most recent last) -> "level down" defaults to the latest one
   next.levelOrder = [...asArray(next.levelOrder).filter((x) => typeof x === 'string'), classId].slice(-20);
   return next;

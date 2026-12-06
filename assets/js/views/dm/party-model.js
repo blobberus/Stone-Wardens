@@ -20,8 +20,8 @@ export function normalizeParty(doc) {
 }
 
 /**
- * Hit point state: 'ok' | 'mid' (≤ 50%) | 'low' (≤ 25%) | 'dying' (0, saves running) | 'stable' (0, three successes)
- * | 'dead' (three failures).
+ * Hit point state: 'ok' | 'mid' (≤ 50%) | 'low' (≤ 25%) | 'dying' (0 or below, saves running) | 'stable' (0 or below,
+ * three successes) | 'dead' (three failures). Current hit points may be below 0 (−7 / 30; characters/engine-hp.js).
  */
 export function hpState(cur, max, deathSaves = {}) {
   if (cur <= 0 && max > 0) {
@@ -48,7 +48,7 @@ const EXHAUSTION_NOTE = (n) => `Exhaustion ${n}: −${2 * n} to every D20 Test, 
  */
 export function partyCard(char, sheet, { conditions = [], abilities = [] } = {}) {
   const max = Math.max(0, num(sheet.hpMax));
-  const cur = char.hp?.current == null ? max : Math.max(0, num(char.hp.current));
+  const cur = char.hp?.current == null || char.hp.current === '' ? max : num(char.hp.current, max); // may be below 0 (−7 / 30)
   const temp = Math.max(0, num(char.hp?.temp));
   const saves = { success: Math.min(3, Math.max(0, num(char.deathSaves?.success))), fail: Math.min(3, Math.max(0, num(char.deathSaves?.fail))) };
   const byId = new Map(conditions.map((c) => [c.id, c]));
@@ -69,7 +69,7 @@ export function partyCard(char, sheet, { conditions = [], abilities = [] } = {})
     level: num(sheet.totalLevel),
     accent: char.style?.accent || null,
     updated: char.updated || null,
-    hp: { cur, max, temp, pct: max ? Math.round((Math.min(cur, max) / max) * 100) : 0, state: hpState(cur, max, saves), deathSaves: saves },
+    hp: { cur, max, temp, pct: max ? Math.round((Math.max(0, Math.min(cur, max)) / max) * 100) : 0, state: hpState(cur, max, saves), deathSaves: saves },
     ac: adjusted(sheet, 'ac', num(sheet.ac?.value, 10)),
     passive: adjusted(sheet, 'passive:perception', num(sheet.passive?.perception, 10)),
     abilities: abilities.map((a) => {

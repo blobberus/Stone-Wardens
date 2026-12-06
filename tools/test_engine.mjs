@@ -327,6 +327,33 @@ section('Rests');
 }
 
 // ------------------------------------------------------------------------------------------------
+section('Hit points below 0 (the maximum stays)');
+{
+  eq('null / empty current = full', [E.hpCurrent({ hp: { current: null } }, 30), E.hpCurrent({ hp: { current: '' } }, 30), E.hpCurrent({}, 30)], [30, 30, 30]);
+  eq('negative current kept', E.hpCurrent({ hp: { current: -7 } }, 30), -7);
+  eq('damage past 0 keeps counting', E.damageHp({ current: 8, temp: 0 }, 15, 30), { current: -7, temp: 0 });
+  eq('damage: temporary first', E.damageHp({ current: 8, temp: 5 }, 15, 30), { current: -2, temp: 0 });
+  eq('damage below 0 with temp left', E.damageHp({ current: -7, temp: 5 }, 3, 30), { current: -7, temp: 2 });
+  eq('damage from full (null current)', E.damageHp({ current: null, temp: 0 }, 40, 30), { current: -10, temp: 0 });
+  eq('damage ignores negative amounts', E.damageHp({ current: 5, temp: 0 }, -4, 30), { current: 5, temp: 0 });
+  eq('healing adds to the negative number', E.healHp({ current: -7, temp: 2 }, 10, 30), { current: 3, temp: 2 });
+  eq('healing stops at the maximum', E.healHp({ current: -7, temp: 0 }, 100, 30).current, 30);
+  eq('healing that stays below 0', E.healHp({ current: -12, temp: 0 }, 5, 30).current, -7);
+  eq('down at 0 and below', [E.hpDown(-7, 30), E.hpDown(0, 30), E.hpDown(1, 30), E.hpDown(0, 0)], [true, true, false, false]);
+  eq('minus sign', [E.hpText(-7), E.hpText(0), E.hpText(12)], ['−7', '0', '12']);
+  eq('shown number: + temp, below 0 the current alone', [E.hpShown(8, 5), E.hpShown(0, 5), E.hpShown(-7, 5)], [13, 5, -7]);
+  const neg = char({ baseAbilities: { str: 16, dex: 12, con: 14, int: 8, wis: 10, cha: 8 }, classes: [{ id: 'fighter', level: 2, hp: [10, 6] }], hp: { current: -7, temp: 0 } });
+  const max = E.derive(neg, rules).hpMax;
+  eq('derive keeps a negative current, max unchanged', [E.derive(neg, rules).hp.current, E.derive(neg, rules).hp.max], [-7, max]);
+  eq('short rest heals up from below 0', E.shortRest(neg, rules, { healed: 9 }).hp.current, 2);
+  eq('long rest: full from below 0', E.longRest(neg, rules).hp.current, max);
+  const deep = { ...neg, hp: { current: -20, temp: 0 } };
+  const up = E.applyLevelUp(deep, rules, 'fighter', { hpRoll: 6 });
+  eq('level up adds the gain to a negative current', up.hp.current, -20 + (E.derive(up, rules).hpMax - max));
+  eq('level down keeps a negative current', E.levelDown(deep, rules, 'fighter').hp.current, -20);
+}
+
+// ------------------------------------------------------------------------------------------------
 section('Species, feats, items, custom');
 {
   const drow = E.derive(char({ species: { id: 'elf', subspecies: 'elven-lineage-drow' }, classes: [{ id: 'rogue', level: 5 }] }), rules);

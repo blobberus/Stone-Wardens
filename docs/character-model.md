@@ -30,6 +30,8 @@ Only player decisions are stored; everything derivable is computed by `derive()`
                    "equipped": true, "attuned": false, "notes": "", "custom": null } ],   // custom = inline overrides of ref stats
   "currency": { "cp": 0, "sp": 0, "ep": 0, "gp": 0, "pp": 0 },
   "hp": { "current": 44, "temp": 0 }, "hitDiceUsed": { "10": 0 }, "deathSaves": { "success": 0, "fail": 0 },
+                 // ^ current: null = full; may go below 0 (−7 of 30: damage keeps counting, healing adds to it, the
+                 //   maximum stays; 0 or below = down, death saves; bars stop at 0 %). engine-hp.js, tools/test_engine.mjs
   "resourcesUsed": { "rage": 1 }, "conditions": [], "exhaustion": 0, "heroicInspiration": false, "xp": 0,
   "xpLog": [ { "at": "ISO", "delta": 450, "total": 450, "note": "Goblin ambush" } ],   // optional; see "XP & levels" below
   "levelOrder": ["fighter", "wizard"],                                                // optional; class of each level gained

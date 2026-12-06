@@ -352,7 +352,7 @@ export function renderSheet(JsPDF, m, { portrait = null, accent = '#7a1f1f', gra
       r = subHeading('Right now', RX, r, RWd);
       const hd = st.hitDice.map((x) => `${x.left} of ${x.total} d${x.die}`).join(', ') || '—';
       defs([
-        ['Hit points', `${st.hp.current} of ${st.hp.max}${st.hp.temp ? `, +${st.hp.temp} temporary` : ''}`],
+        ['Hit points', `${st.hp.current < 0 ? `−${-st.hp.current}` : st.hp.current} of ${st.hp.max}${st.hp.temp ? `, +${st.hp.temp} temporary` : ''}`],
         ['Hit dice left', hd],
         ['Death saves', `${st.deathSaves.success} success${st.deathSaves.success === 1 ? '' : 'es'}, ${st.deathSaves.fail} failure${st.deathSaves.fail === 1 ? '' : 's'}`],
         ['Conditions', st.conditions.join(', ') || 'None'],

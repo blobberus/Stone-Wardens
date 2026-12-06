@@ -10,6 +10,7 @@ import { portrait, hpBar, fmt } from './widgets.js';
 import { choiceLabel, inEditOrder } from './choices.js';
 import { TRASH_ROUTE } from './trash.js';
 import { levelsDue } from './xp.js';
+import { hpCurrent, hpText } from './engine-hp.js';
 
 const state = { q: '', sort: 'name' };
 
@@ -63,7 +64,7 @@ export function renderRoster(root) {
 
 function card({ char, sheet }) {
   const max = sheet.hpMax;
-  const cur = char.hp.current == null ? max : Number(char.hp.current);
+  const cur = hpCurrent(char, max); // may be below 0
   const temp = Number(char.hp.temp) || 0;
   const line = [char.species.id ? entryName('species', char.species.id) : null, sheet.classLine || 'No class yet'].filter(Boolean).join(' · ');
   let open = [];
@@ -86,7 +87,7 @@ function card({ char, sheet }) {
     h('div', { class: 'ch-card-hp ui' },
       h('span', { class: 'ch-card-hp-label' }, icon('heart'), 'HP'),
       hpBar(cur, max, temp),
-      h('span', { class: 'num' }, h('strong', null, String(cur)), ` / ${max}`, temp ? h('span', { class: 'ch-temp' }, ` +${temp}`) : null)),
+      h('span', { class: 'num' }, h('strong', null, hpText(cur)), ` / ${max}`, temp ? h('span', { class: 'ch-temp' }, ` +${temp}`) : null)),
     h('dl', { class: 'ch-card-stats' },
       stat('AC', sheet.ac.value), stat('Init', fmt(sheet.initiative)), stat('Speed', `${sheet.speed.walk ?? 30}`), stat('Passive', sheet.passive.perception)),
     h('dl', { class: 'ch-card-abil', 'aria-label': 'Ability scores' }, ABILITIES.map((a) => {

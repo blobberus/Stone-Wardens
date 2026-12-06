@@ -424,13 +424,18 @@ export function chip(label, { onRemove, title, active, onClick, className } = {}
     onRemove ? h('button', { class: 'chip-x', type: 'button', 'aria-label': `Remove ${label}`, onclick: (e) => { e.stopPropagation(); onRemove(); } }, icon('close')) : null);
 }
 
+/** Hit point bar: its width clamps at 0 % (current hit points may be below 0, engine-hp.js); the number is the caller's. */
 export function hpBar(current, max, temp = 0) {
   const m = Math.max(1, Number(max) || 0);
-  const c = Math.max(0, Math.min(m, Number(current) || 0));
+  const n = Number(current) || 0;
+  const c = Math.max(0, Math.min(m, n));
   const pct = Math.round((c / m) * 100);
   const tpct = Math.min(100 - pct, Math.round(((Number(temp) || 0) / m) * 100));
   const state = pct <= 25 ? 'is-low' : pct <= 50 ? 'is-mid' : '';
-  return h('div', { class: ['ch-hpbar', state], role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': m, 'aria-valuenow': c, 'aria-label': 'Hit points' },
+  return h('div', {
+    class: ['ch-hpbar', state], role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': m, 'aria-valuenow': c, 'aria-label': 'Hit points',
+    'aria-valuetext': n < 0 ? `−${-n} of ${m}` : null,
+  },
     h('span', { class: 'ch-hpbar-fill', style: { width: `${pct}%` } }),
     tpct > 0 ? h('span', { class: 'ch-hpbar-temp', style: { width: `${tpct}%` } }) : null);
 }

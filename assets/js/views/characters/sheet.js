@@ -34,6 +34,8 @@ import { getSetting, setSetting } from '../../core/settings.js';
 // Favorites (stars on items, weapons, skills, features, spells; the Favorites tab)
 import { featureFavKey, spellFavKey, isFavorite, toggleFavorite, favoritesFirst, dropSpellFavorite } from './engine-favs.js';
 import { abilityName } from './data.js';
+// Hit points: current may go below 0, the maximum stays (pure helpers, Node-tested)
+import { hpCurrent, hpDown, hpText, hpShown, damageHp, healHp } from './engine-hp.js';
 // Print (PDF downloads), the Paper Companion view, the header's vision words and hover descriptions
 import { openPrintMenu } from './print.js';
 import { companionBody } from './companion.js';
@@ -354,9 +356,9 @@ function nav(s) {
     h('span', { class: 'ch-nav-name' }, c.name || 'Unnamed'),
     // what a scrolled-down player checks most, so nobody scrolls back up for it: hit points (with temp) and AC
     (() => {
-      const cur = c.hp.current == null ? s.hpMax : Number(c.hp.current);
-      const temp = Number(c.hp.temp) || 0;
-      return h('span', { class: ['ch-nav-stat', s.hpMax > 0 && cur <= 0 && 'is-down'], 'aria-label': `Hit points ${cur + temp} of ${s.hpMax}` }, icon('heart'), `${cur + temp}/${s.hpMax}`);
+      const cur = hpCurrent(c, s.hpMax);
+      const shown = hpText(hpShown(cur, c.hp.temp));
+      return h('span', { class: ['ch-nav-stat', hpDown(cur, s.hpMax) && 'is-down'], 'aria-label': `Hit points ${shown} of ${s.hpMax}` }, icon('heart'), `${shown}/${s.hpMax}`);
     })(),
     h('span', { class: 'ch-nav-stat', 'aria-label': `Armor Class ${s.ac.value}` }, `AC ${s.ac.value}`),
     c.player ? h('span', { class: 'ch-nav-player' }, `· ${c.player}`) : null));
@@ -446,14 +448,18 @@ function hpWidget(c, s) {
   const open = isOpen(hpKey);
   const trk = isOpen(FOLD_KEYS.trackers) || companionOn();
   const max = s.hpMax;
-  const cur = c.hp.current == null ? max : Number(c.hp.current);
+  const cur = hpCurrent(c, max); // may be below 0 (−7 / 30)
   const temp = Number(c.hp.temp) || 0;
-  const down = max > 0 && cur <= 0;
+  const down = hpDown(cur, max);
   const ex = Number(c.exhaustion) || 0;
   const conds = conditionList();
   const amount = h('input', { class: 'input input-sm ch-hp-amt', type: 'number', min: 0, inputmode: 'numeric', placeholder: 'Amount', 'aria-label': 'Damage or healing amount', 'data-fk': 'hp-amt' });
-  const doDamage = () => { const n = Math.max(0, Number(amount.value) || 0); if (!n) return; mutate((x) => applyDamage(x, n, max)); };
-  const doHeal = () => { const n = Math.max(0, Number(amount.value) || 0); if (!n) return; mutate((x) => applyHeal(x, n, max)); };
+  const doDamage = () => { const n = Math.max(0, Number(amount.value) || 0); if (!n) return; mutate((x) => { x.hp = { ...x.hp, ...damageHp(x.hp, n, max) }; }); };
+  const doHeal = () => {
+    const n = Math.max(0, Number(amount.value) || 0);
+    if (!n) return;
+    mutate((x) => { x.hp = { ...x.hp, ...healHp(x.hp, n, max) }; if (x.hp.current > 0) x.deathSaves = { success: 0, fail: 0 }; });
+  };
   amount.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? doHeal() : doDamage(); } });
   const active = trk ? [] : [
     trackersToggle(),
@@ -467,17 +473,18 @@ function hpWidget(c, s) {
         class: 'ch-fold', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'ch-hp-edit', 'data-fk': 'hp-fold',
         title: open ? 'Hide the HP controls' : 'Change hit points', onclick: () => toggleFold(hpKey),
       }, icon(open ? 'chevron-down' : 'chevron-right'), h('span', { class: 'ch-stat-label' }, icon('heart'), h('span', { class: 'ch-hp-word' }, 'Hit points'))),
-      h('span', { class: 'ch-hp-now num', title: s.adjust?.hpMax ? null : 'Current + temporary' }, String(cur + temp), h('span', { class: 'ch-hp-max' }, ' / ', adjustedValue(s, 'hpMax', String(max))))),
+      h('span', { class: 'ch-hp-now num', title: s.adjust?.hpMax ? null : cur < 0 ? 'Below 0: healing adds to this number' : 'Current + temporary' },
+        hpText(hpShown(cur, temp)), h('span', { class: 'ch-hp-max' }, ' / ', adjustedValue(s, 'hpMax', String(max))))),
     hpBar(cur, max, temp),
-    temp ? h('div', { class: 'ch-hp-temp ui text-xs' }, `includes ${temp} temporary`) : null,
+    temp ? h('div', { class: 'ch-hp-temp ui text-xs' }, cur < 0 ? `+${temp} temporary` : `includes ${temp} temporary`) : null,
     h('div', { class: 'ch-hp-edit', id: 'ch-hp-edit', hidden: !open },
       h('div', { class: 'ch-hp-grid' },
         h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Current'),
-          numberInput(cur, (v) => mutate((x) => { x.hp.current = Math.max(0, Math.min(max, v ?? max)); }), { class: 'input input-sm', min: 0, max, 'data-fk': 'hp-cur' })),
+          numberInput(cur, (v) => mutate((x) => { x.hp.current = Math.min(max, v ?? max); }), { class: 'input input-sm', max, 'data-fk': 'hp-cur' })),
         h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Temp HP'),
           numberInput(temp, (v) => mutate((x) => { x.hp.temp = Math.max(0, v || 0); }), { class: 'input input-sm', min: 0, 'data-fk': 'hp-temp' })),
         h('label', { class: 'field', title: 'Damage taken: hit point maximum minus current hit points' }, h('span', { class: 'field-label' }, 'HP lost'),
-          numberInput(Math.max(0, max - cur), (v) => mutate((x) => { x.hp.current = Math.max(0, max - Math.max(0, v || 0)); }), { class: 'input input-sm', min: 0, max, 'data-fk': 'hp-dmg' }))),
+          numberInput(Math.max(0, max - cur), (v) => mutate((x) => { x.hp.current = max - Math.max(0, v || 0); }), { class: 'input input-sm', min: 0, 'data-fk': 'hp-dmg' }))),
       h('div', { class: 'ch-hp-actions' }, amount,
         h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: doDamage, 'data-fk': 'hp-dmg-btn' }, 'Damage'),
         h('button', { class: 'btn btn-sm', type: 'button', onclick: doHeal, 'data-fk': 'hp-heal-btn' }, 'Heal'))),
@@ -486,9 +493,7 @@ function hpWidget(c, s) {
 
 /** Death saves: a small box between Hit points and AC; it turns red at 0 HP. */
 function deathSaves(c, s) {
-  const max = s.hpMax;
-  const cur = c.hp.current == null ? max : Number(c.hp.current);
-  const down = max > 0 && cur <= 0;
+  const down = hpDown(hpCurrent(c, s.hpMax), s.hpMax);
   return h('div', { class: ['ch-dsbox', down && 'is-down'], 'data-sec': 'death-saves', role: 'group', 'aria-label': 'Death saving throws' },
     h('span', { class: 'ch-stat-label' }, 'Death saves'),
     h('span', { class: 'ch-ds-mini' },
@@ -538,20 +543,6 @@ function deathBoxes(kind, n) {
     type: 'checkbox', class: 'checkbox', checked: i < n, 'aria-label': `${kind === 'success' ? 'Success' : 'Failure'} ${i + 1}`, 'data-fk': `ds-${kind}-${i}`,
     onchange: (e) => mutate((x) => { x.deathSaves[kind] = e.target.checked ? i + 1 : i; }),
   })));
-}
-
-function applyDamage(x, n, max) {
-  const cur = x.hp.current == null ? max : Number(x.hp.current);
-  const temp = Number(x.hp.temp) || 0;
-  const fromTemp = Math.min(temp, n);
-  x.hp.temp = temp - fromTemp;
-  x.hp.current = Math.max(0, cur - (n - fromTemp));
-}
-
-function applyHeal(x, n, max) {
-  const cur = x.hp.current == null ? max : Number(x.hp.current);
-  x.hp.current = Math.min(max, cur + n);
-  if (x.hp.current > 0) x.deathSaves = { success: 0, fail: 0 };
 }
 
 function acInfo(s) {
@@ -1747,7 +1738,7 @@ function tagAspects(tag, c, s) {
     rows.push(aspect('Equipped', chipList(eq.map((a) => `${a.name}${a.propertyNames?.length ? ` · ${a.propertyNames.join(', ')}` : ''}`))));
   } else if (tag === 'defense') {
     rows.push(aspect('Armor Class', adjustedValue(s, 'ac', String(s.ac.value)), s.ac.formula ? h('span', { class: 'muted' }, ` · ${s.ac.formula}`) : null));
-    rows.push(aspect('Hit points', `${c.hp.current ?? s.hpMax} / ${s.hpMax}${Number(c.hp.temp) ? ` (+${c.hp.temp} temp)` : ''}`));
+    rows.push(aspect('Hit points', `${hpText(hpCurrent(c, s.hpMax))} / ${s.hpMax}${Number(c.hp.temp) ? ` (+${c.hp.temp} temp)` : ''}`));
     rows.push(aspect('Save proficiencies', chipList(ABILITIES.filter((a) => s.abilities[a.id]?.saveProf).map((a) => `${a.name} ${fmt(s.abilities[a.id].save)}`))));
     if ((s.resistances || []).length) rows.push(aspect('Resistances', chipList(s.resistances.map((r) => prettify(typeof r === 'object' ? r.type || r.id : r)))));
     if (s.armorWorn || s.shield) rows.push(aspect('Worn', [s.armorWorn?.name, s.shield ? (s.shield.name || 'Shield') : null].filter(Boolean).join(' + ')));

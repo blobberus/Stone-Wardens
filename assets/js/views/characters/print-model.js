@@ -9,6 +9,7 @@
 //          coins. One short line per entry; never a description.
 // Also the header's vision words (visionOf), shared with sheet.js.
 import { spellStats, shortCastingTime, shortRange } from './engine-spells.js';
+import { hpCurrent, hpText } from './engine-hp.js';
 
 export const PRINT_KINDS = [
   { id: 'major', label: 'Major points', file: 'Major points', hint: 'Name, portrait and the stats that rarely change. Track HP, spell slots, items and coins in the Paper Companion view.' },
@@ -129,7 +130,7 @@ export function printModel(char, sheet, lib = {}, { kind = 'major', date = new D
   const bg = c.background?.id ? L.entryName('background', c.background.id) : '';
   const align = c.details?.alignment ? L.alignmentName(c.details.alignment) : '';
   const max = num(s.hpMax);
-  const cur = c.hp?.current == null ? max : num(c.hp.current);
+  const cur = hpCurrent(c, max); // may be below 0 ("−7 / 30")
   const temp = num(c.hp?.temp);
   const hd = s.hitDice || [];
   const v = visionOf(s);
@@ -147,7 +148,7 @@ export function printModel(char, sheet, lib = {}, { kind = 'major', date = new D
     { label: 'Initiative', value: signed(s.initiative) },
     { label: 'Speed', value: `${s.speed?.walk ?? 0} ft`, sub: speeds || null },
     { label: 'Proficiency', value: signed(s.profBonus) },
-    full ? { label: 'Hit Points', value: `${cur} / ${max}`, sub: temp ? `+${temp} temporary` : null } : { label: 'Hit Point Max', value: String(max) },
+    full ? { label: 'Hit Points', value: `${hpText(cur)} / ${max}`, sub: temp ? `+${temp} temporary` : null } : { label: 'Hit Point Max', value: String(max) },
     { label: 'Hit Dice', value: hd.map((x) => `${x.total}d${x.die}`).join(' + ') || '—', sub: full && hd.length ? `${hd.reduce((n, x) => n + x.total - num(x.used), 0)} left` : null },
     { label: 'Passive Perception', value: String(s.passive?.perception ?? 10) },
     { label: 'Darkvision', value: v.dark ? `${v.dark} ft` : 'None', sub: v.vision === 'Normal' ? `Vision normal (${NORMAL_SIGHT})` : v.vision },

@@ -295,8 +295,10 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   the grass below the poster on small ones.
 
 ## Characters tab
-- Engine (pure, Node-testable): `engine.js` facade + `engine-{rules,choices,derive,adjust,items,known,spells,actions,prof,tags,xp,util}.js`
-  (prof = "proficient / not proficient" labels for pickers and entry modals; tags = Smart features view tags).
+- Engine (pure, Node-testable): `engine.js` facade + `engine-{rules,choices,derive,adjust,items,known,spells,actions,prof,tags,xp,hp,util}.js`
+  (prof = "proficient / not proficient" labels for pickers and entry modals; tags = Smart features view tags; hp = current
+  hit points, which may go below 0: "−7 / 30", damage keeps counting, healing adds to it, the maximum stays, 0 or below
+  is down with death saves, HP bars stop at 0 %; the sheet, roster, party view and printouts use it).
   Contract and doc shape: `docs/character-model.md`. `derive()` -> Sheet incl. `adjust[key] = {base, value, reasons}`
   (debuffs already applied to the shown numbers; UI renders them with widgets.js `adjustedValue(sheet, key, text)`).
 - Doc fields beyond the basics: `overrides.proficiency` (final say on skill/save prof), `style.accent` (highlight

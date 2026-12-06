@@ -10,6 +10,7 @@ import {
   VIEW, DIR, TRASH_DIR, ABILITIES, listCharacters, findCharacter, normalizeAnchor, isSelfWrite, idFromPath, flushPersist, totalLevel, mdSafe,
 } from './data.js';
 import { ready, isReady, derive, entryName } from './bridge.js';
+import { hpCurrent, hpText } from './engine-hp.js';
 import { renderRoster } from './roster.js';
 import { renderTrash, TRASH_ROUTE } from './trash.js';
 import { showSheet, hideSheet, sheetExternalChange } from './sheet.js';
@@ -90,7 +91,7 @@ window.addEventListener('beforeunload', () => flushPersist());
 function summaryMarkdown(c) {
   const s = derive(c);
   const max = s.hpMax;
-  const cur = c.hp.current == null ? max : Number(c.hp.current);
+  const cur = hpCurrent(c, max); // may be below 0
   const temp = Number(c.hp.temp) || 0;
   const lvl = totalLevel(c);
   const line = [lvl ? `Level ${lvl}` : '', c.species.id ? entryName('species', c.species.id) : '', s.classLine, c.background.id ? entryName('background', c.background.id) : '']
@@ -100,7 +101,7 @@ function summaryMarkdown(c) {
     '',
     '| AC | HP | Initiative | Speed | Passive Perception |',
     '| --- | --- | --- | --- | --- |',
-    `| ${s.ac.value} | ${cur} / ${max}${temp ? ` (+${temp} temp)` : ''} | ${fmtMod(s.initiative)} | ${s.speed.walk ?? 30} ft | ${s.passive.perception} |`,
+    `| ${s.ac.value} | ${hpText(cur)} / ${max}${temp ? ` (+${temp} temp)` : ''} | ${fmtMod(s.initiative)} | ${s.speed.walk ?? 30} ft | ${s.passive.perception} |`,
     '',
     ABILITIES.map((a) => `${a.name} ${s.abilities[a.id].score} (${fmtMod(s.abilities[a.id].mod)})`).join(' · '),
     c.conditions.length ? `\n*Conditions:* ${c.conditions.join(', ')}` : '',

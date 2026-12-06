@@ -194,7 +194,7 @@ function stat(cls, v, label, full, art = null) {
 function hpPart(hp) {
   const down = hp.state === 'dying' || hp.state === 'stable' || hp.state === 'dead';
   const num = h('span', { class: 'dm-pc-hp-num num' },
-    h('strong', null, String(hp.cur)), h('span', { class: 'dm-pc-hp-max' }, ` / ${hp.max}`),
+    h('strong', null, hp.cur < 0 ? `−${-hp.cur}` : String(hp.cur)), h('span', { class: 'dm-pc-hp-max' }, ` / ${hp.max}`),
     hp.temp ? h('span', { class: 'dm-pc-temp', title: `${hp.temp} temporary hit points` }, ` +${hp.temp}`) : null);
   if (!down) return [h('span', { class: 'dm-pc-hp-label' }, icon('heart'), 'HP'), hpBar(hp.cur, hp.max, hp.temp), num];
   const word = { dying: 'Down', stable: 'Stable', dead: 'Dead' }[hp.state];
