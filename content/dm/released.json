@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/quests/survive-the-night-o89v.json",
+      "title": "Survive the Night",
+      "label": "Quest",
+      "href": "#/quests/survive-the-night-o89v",
+      "at": "2026-12-06T21:55:31.435Z",
+      "by": "Blobberus"
+    },
+    {
       "path": "content/journal/locations/towns-and-villages/lonestar.md",
       "title": "Lonestar",
       "label": "Journal note",
