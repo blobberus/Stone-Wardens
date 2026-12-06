@@ -69,7 +69,7 @@ function choiceLabel(ch) {
   return ch.source ? `${ch.source}: ${String(ch.label || '').replace(/:.*$/, '')}` : ch.label;
 }
 
-function applyModifiers(fx, m, label) {
+function applyModifiers(fx, m, label, from = null) {
   if (!isObj(m)) return;
   const M = fx.mods;
   // The pure pass (base values for sheet.adjust) ignores penalties; the real pass records them as debuffs.
@@ -80,7 +80,7 @@ function applyModifiers(fx, m, label) {
     return n;
   };
   for (const k of ['speed', 'initiative', 'hpPerLevel', 'hpMax', 'profBonus', 'attack', 'damage', 'spellDc', 'spellAttack', 'checks']) M[k] += take(k, toNum(m[k]));
-  if (toNum(m.damage) > 0) fx.damageSrc.push({ label: label || 'Bonus', amount: toNum(m.damage) });
+  if (toNum(m.damage) > 0) fx.damageSrc.push({ label: label || 'Bonus', amount: toNum(m.damage), from });
   const ac = take('ac', toNum(m.ac));
   if (ac) fx.acExtras.push({ label: label || 'Bonus', value: ac, when: 'always' });
   for (const group of ['abilities', 'saves', 'skills']) {
@@ -165,7 +165,7 @@ function collectGrantEffects(ctx, fx) {
     const known = g.sourceType === 'option' ? KNOWN_OPTIONS[`${g.featureId}:${rec.id}`] : knownFor(rec.id);
     applyKnown(fx, known, g, ctx);
     const wd = WEAPON_DAMAGE[rec.id];
-    if (wd) fx.weaponDmg.push({ spec: wd, key: rec.id, label: wd.label || rec.name || prettify(rec.id), source: extraSource(g, R), classId: g.classId });
+    if (wd) fx.weaponDmg.push({ spec: wd, key: rec.id, label: wd.label || rec.name || prettify(rec.id), source: extraSource(g, R), classId: g.classId, from: { feature: rec.id, parent: g.featureId || null } });
     if (g.sourceType === 'species' || g.sourceType === 'subspecies') {
       if (isObj(rec.unarmoredAC)) fx.unarmoredAC.push({ base: toNum(rec.unarmoredAC.base, 10), abilities: rec.unarmoredAC.dex ? ['dex'] : [], shield: true, label: rec.name });
       if (toNum(rec.acBonus)) fx.acExtras.push({ label: rec.name, value: toNum(rec.acBonus), when: 'always' });
@@ -194,7 +194,7 @@ function collectGrantEffects(ctx, fx) {
       }
     }
     if (asArray(rec.spellLists).length && g.classId) fx.spellLists[g.classId] = asArray(rec.spellLists);
-    if (isObj(rec.modifiers)) applyModifiers(fx, rec.modifiers, rec.name);
+    if (isObj(rec.modifiers)) applyModifiers(fx, rec.modifiers, rec.name, { feature: rec.id, parent: g.featureId || null });
     // limited uses
     if (g.sourceType === 'custom') {
       if (toNum(rec.uses) > 0) fx.resources.push({ key: `ability:${rec.id}`, label: rec.name, max: toNum(rec.uses), recharge: rec.recharge === 'short' ? 'short' : 'long', source: 'Custom', featureId: rec.id });
@@ -344,13 +344,13 @@ function resolveWeaponDamage(list, { ctx, pb }) {
     if (!v) continue;
     out.push({
       key: e.key, label: e.label, source: e.upgradedBy ? `${e.source} (${e.upgradedBy})` : e.source, ...v, type: s.type || null,
-      on: s.on || 'weapon', weapons: s.weapons || null, cond: !!s.cond, when: s.when || '',
+      on: s.on || 'weapon', weapons: s.weapons || null, cond: !!s.cond, when: s.when || '', note: s.note || '', from: e.from || null,
     });
   }
   return out;
 }
 
-/** Does an extra apply to this attack? a: {unarmed, ranged, props, abil, alone, weaponId}. */
+/** Does an extra apply to this attack? a: {unarmed, ranged, props, abil, weaponId}. */
 function extraApplies(x, a) {
   if (x.weapons) return !a.unarmed && x.weapons.includes(a.weaponId);
   switch (x.on) {
@@ -359,7 +359,9 @@ function extraApplies(x, a) {
     case 'str': return a.abil === 'str';
     case 'finesse-ranged': return !a.unarmed && (a.ranged || a.props.includes('finesse'));
     case 'heavy': return !a.unarmed && a.props.includes('heavy');
-    case 'dueling': return !a.unarmed && !a.ranged && !a.props.includes('two-handed') && a.alone;
+    // Dueling: every one-handed melee weapon. "Equipped" means carried ready (a bow on the back, daggers at the belt),
+    // not held, so another equipped weapon doesn't rule it out; its card says when it applies.
+    case 'dueling': return !a.unarmed && !a.ranged && !a.props.includes('two-handed');
     default: return !a.unarmed;
   }
 }
@@ -406,11 +408,11 @@ export function compute(charIn, rulesIn, opts = {}) {
   for (const it of items) {
     if (it.unresolved) warnings.push(`Unknown item "${it.ref}" (${it.name}).`);
     if (!it.active) continue;
-    applyModifiers(fx, it.modifiers, it.name);
+    applyModifiers(fx, it.modifiers, it.name, { item: it.uid });
     for (const [a, n] of Object.entries(it.abilitySet || {})) fx.abilitySet[a] = Math.max(toNum(fx.abilitySet[a]), toNum(n));
     if (it.acUnarmoredNoShield) fx.acExtras.push({ label: it.name, value: it.acUnarmoredNoShield, when: 'unarmoredNoShield' });
     const wd = WORN_WEAPON_DAMAGE[it.ref];
-    if (wd) fx.weaponDmg.push({ spec: wd, key: `worn:${it.ref}`, label: it.name, source: 'Worn item', classId: null });
+    if (wd) fx.weaponDmg.push({ spec: wd, key: `worn:${it.ref}`, label: it.name, source: 'Worn item', classId: null, from: { item: it.uid } });
   }
   const attunedCount = items.filter((i) => i.requiresAttunement && i.attuned).length;
   if (attunedCount > 3) warnings.push(`Attuned to ${attunedCount} items (maximum 3).`);
@@ -781,7 +783,7 @@ export function compute(charIn, rulesIn, opts = {}) {
   const featureExtras = resolveWeaponDamage(fx.weaponDmg, { ctx, pb });
   const posMods = fx.damageSrc.reduce((n, d) => n + d.amount, 0);
   const modRest = toNum(fx.mods.damage) - posMods; // penalties stay in the base damage (debuffs, sheet.adjust)
-  const modExtras = fx.damageSrc.map((d) => ({ key: `mod:${d.label}`, label: d.label, source: 'Damage bonus', amount: d.amount, dice: null, text: `+${d.amount}`, type: null, cond: false, when: 'All your weapon and Unarmed Strike damage rolls' }));
+  const modExtras = fx.damageSrc.map((d) => ({ key: `mod:${d.label}`, label: d.label, source: 'Damage bonus', amount: d.amount, dice: null, text: `+${d.amount}`, type: null, cond: false, when: 'All your weapon and Unarmed Strike damage rolls', from: d.from || null }));
   const extrasFor = (a, own = []) => {
     const seen = new Set();
     return [...own, ...modExtras, ...featureExtras.filter((x) => extraApplies(x, a))]
@@ -789,7 +791,7 @@ export function compute(charIn, rulesIn, opts = {}) {
       .map(({ on, weapons, ...x }) => (on === 'dueling' ? { ...x, oneHanded: true } : x));
   };
   const flatOf = (list) => list.reduce((n, x) => n + (!x.cond && x.amount ? x.amount : 0), 0);
-  const weaponAttack = (it, alone) => {
+  const weaponAttack = (it) => {
     const w = it.weapon;
     const props = asArray(w.properties);
     const ranged = w.weaponKind === 'ranged';
@@ -797,6 +799,10 @@ export function compute(charIn, rulesIn, opts = {}) {
     let abil = ranged ? 'dex' : 'str';
     const notes = [];
     if (props.includes('finesse') || (monkOK && monkWeapon)) abil = mod.dex > mod.str ? 'dex' : 'str';
+    // why this ability (the damage modifier's card)
+    const abilityWhy = props.includes('finesse') ? 'Finesse weapon: the higher of Strength and Dexterity'
+      : monkOK && monkWeapon ? 'Monk weapon (Martial Arts): the higher of Strength and Dexterity'
+        : ranged ? 'Ranged weapons use Dexterity' : 'Melee weapons use Strength';
     const baseId = w.id || it.ref;
     const proficient = weaponP.has(w.category) || (!!baseId && weaponP.has(baseId));
     if (!proficient) notes.push('Not proficient');
@@ -812,17 +818,17 @@ export function compute(charIn, rulesIn, opts = {}) {
       ? { id: w.mastery, name: R.masteryById[w.mastery]?.name || prettify(w.mastery), description: R.masteryById[w.mastery]?.description || '' }
       : null;
     const own = [];
-    if (itemDmg > 0) own.push({ key: 'item', label: it.magic ? 'Magic weapon' : 'Weapon bonus', source: it.name, amount: itemDmg, dice: null, text: `+${itemDmg}`, type: null, cond: false, when: `+${itemDmg} to damage rolls with this weapon` });
+    if (itemDmg > 0) own.push({ key: 'item', label: it.magic ? 'Magic weapon' : 'Weapon bonus', source: it.name, amount: itemDmg, dice: null, text: `+${itemDmg}`, type: null, cond: false, when: `+${itemDmg} to damage rolls with this weapon`, from: { item: it.uid } });
     const ownSpec = it.magic ? ITEM_WEAPON_DAMAGE[it.ref] || ITEM_WEAPON_DAMAGE[it.magic.variantOf] : null;
     const ownVal = ownSpec ? extraValue(ownSpec) : null;
     if (ownVal) {
       const locked = it.requiresAttunement && !it.attuned; // its magic works only once attuned
-      own.push({ key: `magic:${it.ref}`, label: it.magic.name || it.name, source: 'Magic weapon property', ...ownVal, type: ownSpec.type || null, cond: !!ownSpec.cond || locked, when: `${locked ? 'Once you attune to it. ' : ''}${ownSpec.when || ''}` });
+      own.push({ key: `magic:${it.ref}`, label: it.magic.name || it.name, source: 'Magic weapon property', ...ownVal, type: ownSpec.type || null, cond: !!ownSpec.cond || locked, when: `${locked ? 'Once you attune to it. ' : ''}${ownSpec.when || ''}`, from: { item: it.uid } });
     }
     const base = mod[abil] + Math.min(0, itemDmg) + modRest;
-    const extras = extrasFor({ unarmed: false, ranged, props, abil, alone, weaponId: baseId }, own);
+    const extras = extrasFor({ unarmed: false, ranged, props, abil, weaponId: baseId }, own);
     if (mastery?.id === 'graze' && mod[abil] > 0) {
-      extras.push({ key: 'mastery:graze', label: 'Graze', source: 'Weapon Mastery', amount: null, dice: null, text: `${mod[abil]} on a miss`, type: null, cond: true, miss: true, when: 'When your attack roll misses, the target still takes damage equal to your ability modifier (the weapon’s type)' });
+      extras.push({ key: 'mastery:graze', label: 'Graze', source: 'Weapon Mastery', amount: null, dice: null, text: `${mod[abil]} on a miss`, type: null, cond: true, miss: true, when: 'When your attack roll misses, the target still takes damage equal to your ability modifier (the weapon’s type)', from: { mastery: true } });
     }
     const flat = flatOf(extras);
     const flat2 = flatOf(extras.filter((x) => !x.oneHanded));
@@ -830,16 +836,17 @@ export function compute(charIn, rulesIn, opts = {}) {
       uid: it.uid, name: it.name, weaponId: baseId, ability: abil, proficient,
       bonus: mod[abil] + (proficient ? pb : 0) + itemAtk + toNum(fx.mods.attack) + archery + d20,
       damage: dmg(die, base + flat), damageBonus: base + flat, baseDamage: dmg(die, base), damageType: w.damageType, extras,
+      die, abilityMod: mod[abil], abilityWhy,
       versatile: w.versatile ? dmg(w.versatile, base + flat2) : null, versatileBase: w.versatile ? dmg(w.versatile, base) : null,
       range: rangeText(w), properties: props, propertyNames: props.map((p) => R.propertyById[p]?.name || prettify(p)),
       mastery, notes, magicBonus: it.bonus.attack || 0,
     };
   };
-  for (const it of equippedWeapons) attacks.push(weaponAttack(it, equippedWeapons.length === 1));
+  for (const it of equippedWeapons) attacks.push(weaponAttack(it));
   // Every weapon in the pack, for the inventory: equipped ones as in `attacks`, others as if wielded on their own.
   const weaponStats = {};
   for (const a of attacks) if (a.uid != null) weaponStats[a.uid] = a;
-  for (const it of items) if (it.weapon && !it.equipped && it.uid != null && !weaponStats[it.uid]) weaponStats[it.uid] = { ...weaponAttack(it, true), unequipped: true };
+  for (const it of items) if (it.weapon && !it.equipped && it.uid != null && !weaponStats[it.uid]) weaponStats[it.uid] = { ...weaponAttack(it), unequipped: true };
   {
     const opts = [{ die: '1', abil: 'str', label: 'Unarmed Strike', type: 'bludgeoning' }];
     if (monkOK) opts.push({ die: maDie, abil: mod.dex > mod.str ? 'dex' : 'str', label: 'Martial Arts', type: 'bludgeoning' });
@@ -850,12 +857,13 @@ export function compute(charIn, rulesIn, opts = {}) {
     const score = (o) => dieAverage(o.die) + (mod[o.abil] ?? 0);
     const best = opts.reduce((b, o) => (score(o) > score(b) ? o : b), opts[0]);
     const base = mod[best.abil] + modRest;
-    const extras = extrasFor({ unarmed: true, ranged: false, props: [], abil: best.abil, alone: false, weaponId: null });
+    const extras = extrasFor({ unarmed: true, ranged: false, props: [], abil: best.abil, weaponId: null });
     const flat = flatOf(extras);
     attacks.push({
       uid: null, name: 'Unarmed Strike', weaponId: null, unarmed: true, ability: best.abil, proficient: true,
       bonus: mod[best.abil] + pb + toNum(fx.mods.attack) + d20, damage: dmg(best.die, base + flat), damageBonus: base + flat,
       baseDamage: dmg(best.die, base), extras,
+      die: best.die, abilityMod: mod[best.abil], abilityWhy: best.label === 'Martial Arts' ? 'Martial Arts: the higher of Strength and Dexterity' : 'Unarmed Strikes use Strength',
       damageType: best.type, versatile: null, versatileBase: null, range: '5 ft', properties: [], propertyNames: [], mastery: null,
       notes: best.label !== 'Unarmed Strike' ? [best.label] : [], magicBonus: 0,
     });

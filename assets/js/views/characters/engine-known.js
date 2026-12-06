@@ -80,7 +80,7 @@ export const KNOWN_OPTIONS = {
 //   upgrade: the extra (key) this one improves; its dice replace the old ones.
 export const WEAPON_DAMAGE = {
   // ----- fighting styles and feats
-  dueling: { amount: 2, on: 'dueling', when: 'While you hold a Melee weapon in one hand and no other weapon' },
+  dueling: { amount: 2, on: 'dueling', when: 'While you hold a Melee weapon in one hand and no other weapon', note: 'In the damage roll (not the two-handed one). Leave it off while you also hold another weapon.' },
   'great-weapon-master': { pb: true, on: 'heavy', when: 'Hits with a Heavy weapon as part of the Attack action on your turn' },
   charger: { dice: '1d8', on: 'melee', cond: true, when: 'Once per turn, after moving 10+ feet straight toward the target (or push it 10 feet instead)' },
   // ----- class features (SRD 5.2)

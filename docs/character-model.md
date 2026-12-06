@@ -176,8 +176,13 @@ its `attacks` entry, others `unequipped:true`, numbers as if wielded on its own;
   = the number added to the damage dice.
 - **Extra weapon damage** (`engine-known.js` `WEAPON_DAMAGE` by feature / option / feat / trait id, `ITEM_WEAPON_DAMAGE`
   by magic item id, `WORN_WEAPON_DAMAGE` for worn items such as Bracers of Archery): `attacks[].extras =
-  [{key, label, source, amount|null, dice|null, text, type|null, cond, when, oneHanded?, miss?}]`. `baseDamage` = die +
-  ability modifier (+ penalties); every extra without `cond` (Dueling, Great Weapon Master, a +N weapon's bonus,
+  [{key, label, source, amount|null, dice|null, text, type|null, cond, when, note?, from, oneHanded?, miss?}]`. `from`
+  says where it comes from on the sheet: `{feature, parent}` (a features-list row id, else the feature it is an option
+  of), `{item: uid}` (a +N or magic weapon, a worn item, an item's `modifiers`) or `{mastery: true}` (Graze); `note`
+  overrides the card's "in the roll" line. `baseDamage` = `die` + ability modifier (`abilityMod`, chosen as
+  `abilityWhy` says: "Melee weapons use Strength", "Finesse weapon: the higher of…") + penalties. Dueling applies to
+  every one-handed melee weapon: "equipped" means carried ready, not held, so other equipped weapons don't rule it
+  out (its card says when it applies). Every extra without `cond` (Dueling, Great Weapon Master, a +N weapon's bonus,
   positive `damage` modifiers, Radiant Strikes' 1d8…) is in `damage` (flat ones) and the sheet's damage roll (dice
   ones); `cond` extras (Sneak Attack, Rage Damage, Divine Strike, Flame Tongue while ablaze, Graze on a miss, a magic
   weapon's property before attunement…) are listed, not added. `source` reads "Rogue 1 · class feature", "Fighting

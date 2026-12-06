@@ -587,8 +587,24 @@ section('Extra weapon damage (attack.extras, weaponStats)');
   eq('Graze mastery: ability modifier on a miss (not added)', [ex(gs, 'mastery:graze')?.text, ex(gs, 'mastery:graze')?.cond, gs.damage], ['3 on a miss', true, '2d6+6']);
   check('no extras on the Unarmed Strike from weapon-only features', duel.attacks.find((a) => a.unarmed).extras.length === 0);
 
+  // "equipped" = carried ready, not held: a longbow on the back and daggers at the belt don't rule Dueling out
+  const kit = E.derive(char({
+    baseAbilities: ab, classes: [{ id: 'paladin', level: 2 }], choices: { 'paladin-fighting-style@paladin:2': 'dueling' },
+    inventory: [inv('ls', 'weapon', 'longsword'), inv('d1', 'weapon', 'dagger'), inv('d2', 'weapon', 'dagger'), inv('lb', 'weapon', 'longbow')],
+  }), rules);
+  const atk = (uid) => kit.attacks.find((a) => a.uid === uid);
+  eq('Dueling with other weapons equipped: longsword, versatile without it', [atk('ls').damage, atk('ls').versatile], ['1d8+5', '1d10+3']);
+  check('Dueling on a dagger too, not on the longbow', !!ex(atk('d1'), 'dueling') && !ex(atk('lb'), 'dueling'));
+  eq('Dueling card: when, note, where it comes from', [ex(atk('ls'), 'dueling')?.when, /another weapon/.test(ex(atk('ls'), 'dueling')?.note || ''), ex(atk('ls'), 'dueling')?.from?.feature],
+    ['While you hold a Melee weapon in one hand and no other weapon', true, 'dueling']);
+  check('the Dueling feature is a row of the features list', kit.features.some((f) => f.id === 'dueling'));
+  eq('damage parts: die, ability modifier and why (longsword, longbow, unarmed)', [atk('ls').die, atk('ls').abilityMod, atk('ls').abilityWhy, atk('lb').abilityWhy, kit.attacks.find((a) => a.unarmed).abilityWhy],
+    ['1d8', 3, 'Melee weapons use Strength', 'Ranged weapons use Dexterity', 'Unarmed Strikes use Strength']);
+  eq('Graze points at the weapon mastery', ex(gs, 'mastery:graze')?.from, { mastery: true });
+
   const rogue = E.derive(char({ baseAbilities: { ...ab, dex: 17 }, classes: [{ id: 'rogue', level: 5 }], inventory: [inv('r', 'weapon', 'rapier'), inv('sb', 'weapon', 'shortbow', { equipped: false }), inv('cl', 'weapon', 'club', { equipped: false })] }), rules);
   const sa = ex(rogue.weaponStats.r, 'rogue-sneak-attack');
+  eq('finesse: the higher of STR and DEX, said on the card', [rogue.weaponStats.r.abilityWhy, rogue.weaponStats.r.abilityMod], ['Finesse weapon: the higher of Strength and Dexterity', 3]);
   eq('Sneak Attack: 3d6 on a finesse weapon, not in the roll', [sa?.dice, sa?.text, sa?.cond, sa?.source, rogue.weaponStats.r.damage], ['3d6', '+3d6', true, 'Rogue 1 · class feature', '1d8+3']);
   check('Sneak Attack on a ranged weapon, not on a club', !!ex(rogue.weaponStats.sb, 'rogue-sneak-attack') && !ex(rogue.weaponStats.cl, 'rogue-sneak-attack'));
 
@@ -608,6 +624,7 @@ section('Extra weapon damage (attack.extras, weaponStats)');
   check('Radiant Strikes: not on a longbow, on the Unarmed Strike', !ex(pal.weaponStats.lb, 'paladin-radiant-strikes') && !!ex(pal.attacks.find((a) => a.unarmed), 'paladin-radiant-strikes'));
   const w1 = pal.weaponStats.w1;
   eq('+1 weapon: magic bonus as its own extra', [w1.baseDamage, w1.damage, w1.versatile, ex(w1, 'item')?.label, ex(w1, 'item')?.amount], ['1d8+3', '1d8+6', '1d10+4', 'Magic weapon', 1]);
+  eq('weapon and magic bonuses point at their inventory item', [ex(w1, 'item')?.from, ex(pal.weaponStats.ft, 'magic:flame-tongue')?.from], [{ item: 'w1' }, { item: 'ft' }]);
   eq('Flame Tongue: +2d6 fire while ablaze', [ex(pal.weaponStats.ft, 'magic:flame-tongue')?.text, ex(pal.weaponStats.ft, 'magic:flame-tongue')?.type, ex(pal.weaponStats.ft, 'magic:flame-tongue')?.cond], ['+2d6', 'fire', true]);
   const fb = (attuned) => ex(E.derive(char({ baseAbilities: ab, classes: [{ id: 'fighter', level: 1 }], inventory: [inv('fb', 'magic-item', 'frost-brand', { custom: { base: 'longsword' }, attuned })] }), rules).weaponStats.fb, 'magic:frost-brand');
   eq('Frost Brand: every hit once attuned, "once you attune" before', [fb(true)?.cond, fb(false)?.cond, /^Once you attune/.test(fb(false)?.when), fb(true)?.text], [false, true, true, '+1d6']);
