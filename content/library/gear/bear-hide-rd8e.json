@@ -1,7 +1,7 @@
 {
   "category": "adventuring-gear",
   "cost": {
-    "qty": null,
+    "qty": 25,
     "unit": "gp"
   },
   "weight": 50,
@@ -9,6 +9,6 @@
   "id": "bear-hide-rd8e",
   "name": "Bear hide",
   "created": "2026-11-13T04:35:17.722Z",
-  "updated": "2026-12-06T22:09:11.368Z",
+  "updated": "2026-12-09T22:39:53.081Z",
   "createdBy": "Blobberus"
 }
