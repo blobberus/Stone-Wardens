@@ -200,15 +200,15 @@
       "name": "Longbow"
     },
     {
+      "uid": "x4ioz1",
+      "kind": "gear",
+      "ref": "owlbear-hide-zd59",
+      "name": "Owlbear hide",
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null,
-      "uid": "tblnns",
-      "kind": "gear",
-      "ref": "owlbear-hide-zd59",
-      "name": "owlbear hide"
+      "custom": null
     }
   ],
   "currency": {
@@ -299,7 +299,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-10T09:25:02.907Z",
+  "updated": "2026-12-10T09:25:59.022Z",
   "levelOrder": [
     "paladin",
     "paladin"
