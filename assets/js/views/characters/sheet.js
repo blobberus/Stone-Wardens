@@ -487,6 +487,9 @@ function hpWidget(c, s) {
     ...c.conditions.map((id) => chip(conds.find((x) => x.id === id)?.name || prettify(id), { className: 'ch-cond', title: 'Active condition', onRemove: () => mutate((x) => { x.conditions = x.conditions.filter((y) => y !== id); }) })),
     ex ? h('button', { class: 'chip ch-cond', type: 'button', title: `−${ex * 2} to D20 Tests, −${ex * 5} ft Speed (click to show the trackers)`, onclick: () => toggleFold(FOLD_KEYS.trackers) }, `Exhaustion ${ex}`) : null,
     c.heroicInspiration ? h('button', { class: 'chip ch-insp-chip', type: 'button', title: 'Heroic Inspiration (click to spend)', onclick: () => mutate((x) => { x.heroicInspiration = false; }) }, icon('star'), 'Inspired') : null,
+    // inspiration points live in the hidden panel: their count shows here, a click brings the panel (and its arrows) back
+    c.inspirationPoints ? h('button', { class: 'chip', type: 'button', 'data-fk': 'insp-pts-chip', title: 'Inspiration points (click to show the trackers)', onclick: () => toggleFold(FOLD_KEYS.trackers) },
+      `${c.inspirationPoints} inspiration point${c.inspirationPoints === 1 ? '' : 's'}`) : null,
   ].filter(Boolean);
   return h('div', { class: ['ch-hp', open && 'is-open', down && 'is-down'], 'data-sec': 'hp', 'data-fold': hpKey },
     h('div', { class: 'ch-hp-top' },
