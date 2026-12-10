@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "path": "content/locations/lonestar-jp7m.json",
+      "title": "Lonestar",
+      "label": "Map place",
+      "href": "#/map/m/map-aby5/loc/lonestar-jp7m",
+      "at": "2026-12-10T02:41:31.282Z",
+      "by": "The DM"
+    },
+    {
       "path": "content/library/gear/owlbear-hide-zd59.json",
       "title": "owlbear hide",
       "label": "Compendium entry",
