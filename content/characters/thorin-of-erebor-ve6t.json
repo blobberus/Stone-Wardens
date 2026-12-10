@@ -125,15 +125,15 @@
       "name": "Dagger"
     },
     {
-      "uid": "3sjwe5",
-      "kind": "gear",
-      "ref": "hithrok-medallion-i1zt",
-      "name": "Hithrok Medallion",
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "3sjwe5",
+      "kind": "gear",
+      "ref": "hithrok-medallion-i1zt",
+      "name": "Hithrok Medallion"
     }
   ],
   "currency": {
@@ -159,6 +159,7 @@
   "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 530,
+  "inspirationPoints": 1,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -224,7 +225,7 @@
   },
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-06T22:06:51.645Z",
+  "updated": "2026-12-10T09:20:48.512Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
