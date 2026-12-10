@@ -127,6 +127,7 @@ export function blankCharacter({ name = '', player = '' } = {}) {
     },
     style: { ...STYLE_DEFAULTS }, // sheet look (skin.js): accent, page, panel, border, borderStyle, borderWidth, corners, fonts
     details: { ...EMPTY_DETAILS },
+    deceased: false, deceasedOn: null, // the DM's More → Declare deceased… (+ ISO date): struck through and listed last on the roster
     createdBy: getSetting('playerName') || '', created: now, updated: now,
   };
 }
@@ -154,6 +155,9 @@ export function normalize(doc) {
   out.classes = out.classes.filter((c) => c && c.id).map((c) => ({ ...c, level: Math.max(1, Number(c.level) || 1), hp: Array.isArray(c.hp) ? c.hp : [] }));
   out.inventory = out.inventory.filter(Boolean).map((it) => ({ qty: 1, equipped: false, attuned: false, notes: '', custom: null, ...it, uid: it.uid || shortId() }));
   out.favorites = normalizeFavorites(d.favorites, out); // drops stars of deleted items / removed custom abilities
+  // only a real `true` counts (a stray "false" string must not bury anyone); the date goes with it
+  out.deceased = out.deceased === true;
+  out.deceasedOn = out.deceased && typeof out.deceasedOn === 'string' ? out.deceasedOn : null;
   return out;
 }
 

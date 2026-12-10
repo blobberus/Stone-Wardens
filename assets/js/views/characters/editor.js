@@ -764,6 +764,7 @@ function danger({ c }) {
           copy.name = `${E.char.name || 'Character'} (copy)`;
           copy.id = uid(copy.name);
           copy.created = new Date().toISOString();
+          copy.deceased = false; copy.deceasedOn = null; // a copy is a new sheet: alive (only the DM could undo a death)
           persist(copy, { now: true });
           toast(`Created ${copy.name}.`);
           saveSoon(`new character “${copy.name}”`);
