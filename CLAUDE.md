@@ -302,7 +302,9 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   Contract and doc shape: `docs/character-model.md`. `derive()` -> Sheet incl. `adjust[key] = {base, value, reasons}`
   (debuffs already applied to the shown numbers; UI renders them with widgets.js `adjustedValue(sheet, key, text)`).
 - Doc fields beyond the basics: `overrides.proficiency` (final say on skill/save prof), `style.accent` (highlight
-  color, default `#7a1f1f`), `xpLog`, `levelOrder`, `abilities[].tags` (manual Smart tags). Deleting moves a sheet to `recently-deleted/` (trash.js).
+  color, default `#7a1f1f`), `xpLog`, `levelOrder`, `abilities[].tags` (manual Smart tags), `deceased` + `deceasedOn` (the DM's More → Declare deceased… / Restore to life;
+  the roster grays the card, strikes the name after a skull and lists it last; docs/character-model.md "Deceased").
+  Deleting moves a sheet to `recently-deleted/` (trash.js).
 - Sheet style (`skin.js`, pure + Node-tested): `style.{page, panel, border}` colors, `borderStyle`, `borderWidth`,
   `corners`, `headingFont`, `textFont` (whitelisted ids / #rrggbb, null = default; `normalizeStyle` on read),
   presets `SKIN_PRESETS`, edited in Edit all → Sheet style (live preview). `applySkin(el, style)` sets custom
@@ -325,7 +327,7 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   Speed box, Darkvision inside the Prof box; "Normal (2 mi)" drops its range when it doesn't fit). Row 2 = the action
   row: slim one-line XP meter (asks 200 px, 170 at <= 640, stretches to 360; its "300 to level 2" hides rather than
   being cut), Level up, Short rest, Long rest, Edit all, More (⋯, widgets.js `moreMenu`: Level down, Copy link,
-  Print…, Paper Companion; sheet.js `moreItems`); at <= 640 "Short" / "Long" and a bare "+" for + XP. On touch every
+  Print…, Paper Companion, in DM mode Declare deceased… / Restore to life; sheet.js `moreItems`); at <= 640 "Short" / "Long" and a bare "+" for + XP. On touch every
   item in the row is 36 px tall. Container breakpoints (ch-head): <= 1000 a
   2 × 2 block (identity | HP + Death saves over actions | stat boxes), <= 640 Death saves beside the identity and HP |
   stats in one row, <= 520 (phones) identity, actions, HP | Death saves, stats. Test it at desktop, iPad (both
