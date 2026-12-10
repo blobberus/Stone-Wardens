@@ -200,15 +200,15 @@
       "name": "Longbow"
     },
     {
-      "uid": "x4ioz1",
-      "kind": "gear",
-      "ref": "owlbear-hide-zd59",
-      "name": "Owlbear hide",
       "qty": 1,
       "equipped": false,
       "attuned": false,
       "notes": "",
-      "custom": null
+      "custom": null,
+      "uid": "x4ioz1",
+      "kind": "gear",
+      "ref": "owlbear-hide-zd59",
+      "name": "Owlbear hide"
     }
   ],
   "currency": {
@@ -236,7 +236,7 @@
   "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 530,
-  "inspirationPoints": 0,
+  "inspirationPoints": 1,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -297,9 +297,11 @@
     "backstory": "",
     "notes": "Inspiration points: \nOwlBear skin: 1"
   },
+  "deceased": false,
+  "deceasedOn": null,
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-10T09:25:59.022Z",
+  "updated": "2026-12-10T17:21:55.715Z",
   "levelOrder": [
     "paladin",
     "paladin"
