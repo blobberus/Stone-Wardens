@@ -81,7 +81,7 @@ export function newCharacter({ name = '', player = '' } = {}) {
     slotsUsed: [0, 0, 0, 0, 0, 0, 0, 0, 0], pactUsed: 0,
     inventory: [], currency: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
     hp: { current: null, temp: 0 }, hitDiceUsed: {}, deathSaves: { success: 0, fail: 0 },
-    resourcesUsed: {}, conditions: [], exhaustion: 0, heroicInspiration: false, xp: 0,
+    resourcesUsed: {}, conditions: [], exhaustion: 0, heroicInspiration: false, xp: 0, inspirationPoints: 0,
     abilities: [],
     overrides: { ac: null, speed: null, initiative: null, hpMax: null, profBonus: null, passivePerception: null, abilities: {}, saves: {}, skills: {} },
     details: Object.fromEntries(DETAIL_KEYS.map((k) => [k, ''])),

@@ -118,6 +118,7 @@ export function blankCharacter({ name = '', player = '' } = {}) {
     currency: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
     hp: { current: null, temp: 0 }, hitDiceUsed: {}, deathSaves: { success: 0, fail: 0 },
     resourcesUsed: {}, conditions: [], exhaustion: 0, heroicInspiration: false, xp: 0,
+    inspirationPoints: 0, // the table's own count of inspiration (the Inspiration box beside Currency)
     abilities: [],
     favorites: { items: [], skills: [], features: [] }, // starred entries (engine-favs.js)
     overrides: {
@@ -149,6 +150,7 @@ export function normalize(doc) {
   for (const k of ['choices', 'hitDiceUsed', 'resourcesUsed']) out[k] = isObj(d[k]) ? d[k] : {};
   if (!isObj(out.background.abilityBonuses)) out.background.abilityBonuses = {};
   out.slotsUsed = Array.from({ length: 9 }, (_, i) => Number(out.slotsUsed?.[i]) || 0);
+  out.inspirationPoints = Math.max(0, Math.floor(Number(out.inspirationPoints) || 0));
   out.classes = out.classes.filter((c) => c && c.id).map((c) => ({ ...c, level: Math.max(1, Number(c.level) || 1), hp: Array.isArray(c.hp) ? c.hp : [] }));
   out.inventory = out.inventory.filter(Boolean).map((it) => ({ qty: 1, equipped: false, attuned: false, notes: '', custom: null, ...it, uid: it.uid || shortId() }));
   out.favorites = normalizeFavorites(d.favorites, out); // drops stars of deleted items / removed custom abilities

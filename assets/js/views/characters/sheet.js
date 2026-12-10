@@ -14,7 +14,7 @@ import {
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
 import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, optionsFor, LIST_TYPES } from './choices.js';
-import { rerender, pips, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
+import { rerender, pips, stepper, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown, leftOpenText } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
 import { xpMeter, openXpWindow, levelsDue } from './xp.js';
@@ -214,12 +214,12 @@ function render() {
     comp ? companionBody(c, s, companionApi()) : [
       // Compact D&D Beyond proportions: ability row, combat strip (HP on the right), then a narrow column
       // (skills, senses, collapsible proficiencies) | the wide column: actions window (Attacks · Spells · Bonus actions),
-      // resources, inventory, currency and the compact features & traits (filling the space beside the skills);
+      // resources, inventory, currency | inspiration and the compact features & traits (filling the space beside the skills);
       // then details, notes. Ability scores with the hit dice & conditions panel (shown by default) to their right.
       h('div', { class: 'ch-abil-row' }, h('div', { class: 'ch-abil-row-grid' }, abilities(c, s), trackers(c, s))),
       h('div', { class: 'ch-body' }, h('div', { class: 'ch-body-grid' },
         h('div', { class: 'ch-col ch-col-l' }, skills(c, s), passive(s), proficiencies(c, s)),
-        h('div', { class: 'ch-col ch-col-r' }, actionTabs(c, s), resources(c, s), inventory(c, s), currency(c), features(c, s)))),
+        h('div', { class: 'ch-col ch-col-r' }, actionTabs(c, s), resources(c, s), inventory(c, s), purse(c), features(c, s)))),
       details(c, s),
       notes(c)]));
 }
@@ -227,7 +227,7 @@ function render() {
 /** What the Paper Companion borrows from the sheet: its sections, controls and dialogs. */
 function companionApi() {
   return {
-    mutate, trackers, currency, spellRows, togglePrepared, spellInfo, resourcePips, featureModal, entryInfo, editItem, addItems, removeItem,
+    mutate, trackers, purse, spellRows, togglePrepared, spellInfo, resourcePips, featureModal, entryInfo, editItem, addItems, removeItem,
     itemWeight, round, favoritesFirst,
     favs: (kind) => favSet(S.char, kind),
     slotText: (lvl) => slotText(lvl, S.char, S.sheet),
@@ -2085,6 +2085,23 @@ function currency(c) {
     h('div', { class: 'ch-coins' }, CURRENCY.map((cur) => h('label', { class: ['ch-coin', `ch-coin-${cur.id}`] },
       h('span', { class: 'ch-coin-id' }, cur.id.toUpperCase()),
       numberInput(c.currency[cur.id] || 0, (v) => mutate((y) => { y.currency[cur.id] = Math.max(0, v || 0); }), { class: 'input input-sm', min: 0, 'aria-label': `${cur.name} pieces`, 'data-fk': `cur-${cur.id}` })))));
+}
+
+/**
+ * Inspiration points: the table's own count, typed or stepped by one (−/+). Separate from the Heroic Inspiration star
+ * in the hit dice & conditions panel (the 2024 rule: you have it or you don't).
+ */
+function inspiration(c) {
+  const n = Math.max(0, Math.floor(Number(c.inspirationPoints) || 0));
+  return section('inspiration', 'Inspiration', { iconName: 'star', className: 'ch-sec-insp' },
+    h('div', { class: 'ch-insp-pts' },
+      h('span', { class: 'ch-coin-id', 'aria-hidden': 'true' }, 'Points'),
+      stepper(n, (v) => mutate((y) => { y.inspirationPoints = Math.max(0, Math.floor(Number(v) || 0)); }), { min: 0, fk: 'insp-pts', label: 'inspiration points' })));
+}
+
+/** Currency | Inspiration on one row (characters.css: Inspiration wraps under Currency in a narrow column). */
+function purse(c) {
+  return h('div', { class: 'ch-purse' }, currency(c), inspiration(c));
 }
 
 // ---------- details & notes ----------

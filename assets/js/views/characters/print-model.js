@@ -263,6 +263,7 @@ export function printModel(char, sheet, lib = {}, { kind = 'major', date = new D
     conditions: (c.conditions || []).map((id) => L.conditionName(id)),
     exhaustion: num(c.exhaustion),
     inspiration: !!c.heroicInspiration,
+    inspirationPoints: Math.max(0, Math.floor(num(c.inspirationPoints))),
     xp: { now: num(c.xp), next: s.nextLevelXp ?? null },
   };
   model.resources = (s.resources || []).filter((r) => num(r.max)).map((r) => ({

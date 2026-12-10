@@ -357,7 +357,7 @@ export function renderSheet(JsPDF, m, { portrait = null, accent = '#7a1f1f', gra
         ['Death saves', `${st.deathSaves.success} success${st.deathSaves.success === 1 ? '' : 'es'}, ${st.deathSaves.fail} failure${st.deathSaves.fail === 1 ? '' : 's'}`],
         ['Conditions', st.conditions.join(', ') || 'None'],
         ['Exhaustion', st.exhaustion ? `Level ${st.exhaustion}: −${st.exhaustion * 2} to D20 Tests, −${st.exhaustion * 5} ft Speed` : 'None'],
-        ['Inspiration', st.inspiration ? 'Heroic Inspiration' : 'None'],
+        ['Inspiration', [st.inspiration ? 'Heroic Inspiration' : '', st.inspirationPoints ? `${st.inspirationPoints} point${st.inspirationPoints === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'None'],
         ['Experience', `${st.xp.now.toLocaleString('en-US')} XP${st.xp.next ? ` (next level at ${Number(st.xp.next).toLocaleString('en-US')})` : ''}`],
       ], 64);
       r += 4;
