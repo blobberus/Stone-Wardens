@@ -58,6 +58,7 @@ Only player decisions are stored; everything derivable is computed by `derive()`
                "eyes": "", "hair": "", "skin": "", "appearance": "", "personalityTraits": "", "socialTraits": "",
                "mentalTraits": "", "ideals": "", "bonds": "", "flaws": "", "likes": "", "dislikes": "",
                "location": "", "groups": "", "religion": "", "resistances": "", "backstory": "", "notes": "" },
+  "deceased": false, "deceasedOn": null,   // the DM's More → Declare deceased… (ISO date); see "Deceased" below
   "createdBy": "Mira", "created": "ISO", "updated": "ISO"
 }
 ```
@@ -89,6 +90,15 @@ lists the same row). Starred entries get a gold star in their row, are listed fi
 their level), and fill the Favorites tab (first tab of the actions window, only shown when something starred exists;
 spells there use the Spells tab rows, by level, so their chips roll). The Spells tab filter has a Favorites chip
 (`spellPasses` `favorite`) while a listed spell is starred.
+
+Deceased (`deceased`, `deceasedOn`): set by the DM alone, from the sheet header's More (⋯) menu, whose items show only
+while DM mode is unlocked (sheet.js `moreItems`, checked as the menu opens): "Declare deceased…" asks first, then stores
+`true` and the ISO date; "Restore to life" puts back `false` / `null`. `normalize` keeps only a real `true` (and the date
+only with it); Edit all → Duplicate makes a living copy. Only the roster reads it (roster.js): the card sinks (bg-sunk,
+dashed edge) and its contents go grayscale, the name is crossed out after a skull (tooltip: when it was declared;
+"deceased" in the card's label and heading for screen readers), and the deceased come last under every sort and with
+the filter. The card still opens the sheet, which is unchanged and fully usable; the party view, links and printouts
+ignore the flag.
 
 Inventory `custom` (inline overrides of the ref'd record): any record field (`name damage damageType versatile
 properties mastery range weaponKind category ac{base,dex,maxDex} strMin weight description`) plus `base` (weapon/armor
