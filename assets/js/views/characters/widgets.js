@@ -67,6 +67,23 @@ export function stepper(value, onChange, { min = -Infinity, max = Infinity, step
     h('button', { class: 'btn-icon btn-sm', type: 'button', 'aria-label': `Increase ${label}`, disabled: v >= max, onclick: () => set(v + step), 'data-fk': fk ? `${fk}:+` : null }, icon('plus')));
 }
 
+/**
+ * A count typed or stepped by one with arrow buttons (down | number | up), kept to min…max; `total` adds "/ total"
+ * outside the box (Hit Dice left of 11). The browser's own spin buttons are hidden (characters.css .ch-cnt).
+ */
+export function counter(value, onChange, { min = 0, max = Infinity, fk, label = '', total = null } = {}) {
+  const clamp = (n) => Math.min(max, Math.max(min, Math.floor(Number(n) || 0)));
+  const v = clamp(value);
+  const box = numberInput(v, (n) => onChange?.(n == null ? v : clamp(n)), {
+    class: 'input input-sm ch-cnt-input', min, max: Number.isFinite(max) ? max : null, step: 1, 'data-fk': fk, 'aria-label': label,
+  });
+  return h('span', { class: 'ch-cnt' },
+    h('button', { class: 'btn-icon btn-sm ch-cnt-btn', type: 'button', 'aria-label': `Decrease ${label}`, disabled: v <= min, onclick: () => onChange?.(clamp(v - 1)), 'data-fk': fk ? `${fk}:-` : null }, icon('chevron-down')),
+    box,
+    h('button', { class: 'btn-icon btn-sm ch-cnt-btn', type: 'button', 'aria-label': `Increase ${label}`, disabled: v >= max, onclick: () => onChange?.(clamp(v + 1)), 'data-fk': fk ? `${fk}:+` : null }, icon('chevron-up')),
+    total != null ? h('span', { class: 'ch-cnt-total num', 'aria-hidden': 'true' }, `/ ${total}`) : null);
+}
+
 /** Big stat box (AC, Initiative…). */
 export function statBox({ label, value, sub, stat, title, onClick, className }) {
   const tag = onClick ? 'button' : 'div';

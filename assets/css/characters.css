@@ -73,6 +73,13 @@
 .ch-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .ch-step-input { width: 4.5em; text-align: center; }
 
+/* Counter (widgets.js counter): down arrow | count | up arrow, then "/ total" outside the box; no browser spin buttons */
+.ch-cnt { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.ch-cnt-input { width: 3em; padding-inline: 4px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.ch-cnt-input::-webkit-inner-spin-button, .ch-cnt-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.btn-icon.btn-sm.ch-cnt-btn { width: 24px; }
+.ch-cnt-total { margin-left: 4px; font: 600 var(--text-xs) / 1 var(--font-ui); color: var(--ink-muted); }
+
 /* Flash when a [[char:Name#section]] link lands on a stat */
 .ch-flash { animation: ch-flash 2s var(--ease); }
 @keyframes ch-flash {

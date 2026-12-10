@@ -14,7 +14,7 @@ import {
   openPicker, openEntryEditor, renderEntry, longRest, shortRest, describeModifiers, onReady, isReady, ready, availableSpells, cat,
 } from './bridge.js';
 import { renderChoice, valueNames, currentValue, choiceSection, choiceLabel, choiceHome, readIds, countOf, optionsFor, LIST_TYPES } from './choices.js';
-import { rerender, pips, stepper, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
+import { rerender, pips, stepper, counter, statBox, section, md, mdInline, portrait, entryModal, chip, hpBar, fmt, rollDie, bonusTerm } from './widgets.js';
 import { levelUpFlow, openLevelDown, leftOpenText } from './levelup.js';
 // XP / level and spell (v2) helpers — own import lines (aliased) so they never clash with the shared ones above
 import { xpMeter, openXpWindow, levelsDue } from './xp.js';
@@ -520,12 +520,12 @@ function trackers(c, s) {
   return section('trackers', 'Hit dice & conditions', { iconName: 'layers', className: 'ch-sec-trackers', attrs: { 'data-fold': FOLD_KEYS.trackers, hidden: !open }, actions: companionOn() ? [] : [trackersToggle()] },
   h('div', { class: 'ch-trk-line' },
     group('Hit dice', { 'data-stat': 'hit-dice' },
-      s.hitDice.length ? s.hitDice.map((hd) => h('span', { class: 'ch-trk-hd', title: `${hd.total - hd.used} of ${hd.total} d${hd.die} left` },
+      // how many Hit Dice are left to heal with (0…total): typed, or stepped by one with the arrows
+      s.hitDice.length ? s.hitDice.map((hd) => h('span', { class: 'ch-trk-hd', title: `${hd.total - hd.used} of ${hd.total} d${hd.die} Hit Dice left` },
         h('span', { class: 'num ch-die' }, `d${hd.die}`),
-        hd.total <= 12
-          ? pips({ max: hd.total, used: hd.used, label: `d${hd.die} hit dice`, fk: `hd${hd.die}`, onChange: (u) => mutate((x) => { x.hitDiceUsed[hd.die] = u; }) })
-          : numberInput(hd.used, (v) => mutate((x) => { x.hitDiceUsed[hd.die] = Math.max(0, Math.min(hd.total, v || 0)); }), { class: 'input input-sm ch-w-num', min: 0, max: hd.total, 'aria-label': `d${hd.die} hit dice used` }),
-        h('span', { class: 'num ch-trk-n' }, `${hd.total - hd.used}/${hd.total}`))) : h('span', { class: 'faint ui text-sm' }, '—')),
+        counter(hd.total - hd.used, (left) => mutate((x) => { x.hitDiceUsed[hd.die] = hd.total - left; }), {
+          min: 0, max: hd.total, total: hd.total, fk: `hd${hd.die}`, label: `d${hd.die} Hit Dice left`,
+        }))) : h('span', { class: 'faint ui text-sm' }, '—')),
     group('Inspiration', { 'data-stat': 'inspiration' },
       h('button', {
         class: ['btn-icon', 'ch-insp', c.heroicInspiration && 'is-active'], type: 'button', 'aria-pressed': String(!!c.heroicInspiration), 'data-fk': 'insp',
