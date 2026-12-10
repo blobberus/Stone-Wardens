@@ -236,6 +236,7 @@
   "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 530,
+  "inspirationPoints": 0,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -298,7 +299,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-10T03:11:37.712Z",
+  "updated": "2026-12-10T09:19:29.713Z",
   "levelOrder": [
     "paladin",
     "paladin"
