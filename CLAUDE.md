@@ -347,14 +347,18 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   (96 / 106 collapsed), iPad portrait 164 / 176, phone 296 / 300; before the compact header 221 / 237, 266 / 298,
   338 / 386, 436 / 467.
 - Sheet order: header -> abilities row ("Abilities" with no roll hint on narrow phones, so its head is one row) |
-  one-line "Hit dice & conditions" panel (hit dice, inspiration star, exhaustion,
+  one-line "Hit dice & conditions" panel (hit dice, inspiration, exhaustion,
   conditions; shown by default, setting `chTrackersShown`; beside the abilities from 1000 px of row width, below them
-  when narrower, where 600-999 px puts each label beside its control and drops the heading row; "Hide" in its head,
-  while hidden a "Show trackers" chip and chips for active conditions in the HP widget) -> narrow column skills, senses, proficiencies (foldable) | wide column actions window (tabs
+  when narrower, where 600-999 px drops the heading row and tightens the padding so the line stays 60 px; "Hide" in its
+  head, while hidden a "Show trackers" chip and chips for active conditions, exhaustion, the star and inspiration points
+  in the HP widget). Hit dice: per die size an upper line ("Hit dice d10", then "d6") over the count LEFT (widgets.js
+  `counter`: down arrow | typed number | up arrow, "/ total" outside, 0…total; stored as `hitDiceUsed`). Inspiration:
+  "Inspiration" + the Heroic Inspiration star (toggle) on the upper line, `inspirationPoints` in a counter under it.
+  Keep the panel's height when changing it (desktop 139-203 px = the abilities panel, one-line 60, iPad portrait 118) -> narrow column skills, senses, proficiencies (foldable) | wide column actions window (tabs
   Attacks / Spells / Bonus actions),
   resources, inventory, currency, features (All | Smart tag view; compact rows, groups flow through two columns)
   -> details, notes. Tuned for the collapsed sidebar (container queries).
-- Pips (widgets.js `pips`): slots, hit dice and feature uses are solid while left, spent from the right (a click on a
+- Pips (widgets.js `pips`): slots and feature uses are solid while left, spent from the right (a click on a
   solid pip spends one, on a hollow one gets one back); exhaustion marks fill from the left, clicked to a level.
 - Spells tab: casters line, one-line slot pips, then one spell per row in columns (prepare | name | time | range |
   hit/DC | effect | remove; the level headings label the columns; two lines below 640px of list width). Filter bar
