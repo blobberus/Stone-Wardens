@@ -73,14 +73,16 @@
 .ch-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .ch-step-input { width: 4.5em; text-align: center; }
 
-/* Counter (widgets.js counter): down arrow | count | up arrow, then "/ total" outside the box; no browser spin buttons */
-/* Compact (two counters for a multiclass take about the room of their old circles); touch sizes in the coarse block */
-.ch-cnt { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+/* Counter (widgets.js counter): the up arrow over the down arrow, left of the count, then "/ total" outside the box;
+   no browser spin buttons. The arrows split the box's height (30 px, 36 on touch, 40 on phones); touch widths in the
+   coarse block */
+.ch-cnt { display: inline-flex; align-items: stretch; gap: 2px; white-space: nowrap; }
+.ch-cnt-arrows { display: flex; flex-direction: column; flex: none; }
+.btn-icon.ch-cnt-btn { flex: 1 1 0; width: 20px; height: auto; min-width: 0; min-height: 0; border-radius: 3px; }
+.btn-icon.ch-cnt-btn .icon { width: 14px; height: 14px; }
 .ch-cnt-input { width: 2.5em; padding-inline: 3px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .ch-cnt-input::-webkit-inner-spin-button, .ch-cnt-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.btn-icon.btn-sm.ch-cnt-btn { width: 20px; }
-.btn-icon.btn-sm.ch-cnt-btn .icon { width: 15px; height: 15px; }
-.ch-cnt-total { margin-left: 4px; font: 600 var(--text-xs) / 1 var(--font-ui); color: var(--ink-muted); }
+.ch-cnt-total { align-self: center; margin-left: 4px; font: 600 var(--text-xs) / 1 var(--font-ui); color: var(--ink-muted); }
 
 /* Flash when a [[char:Name#section]] link lands on a stat */
 .ch-flash { animation: ch-flash 2s var(--ease); }
@@ -1710,10 +1712,11 @@ button.ch-pc-head:focus-visible { outline: 2px solid var(--focus); outline-offse
    finger-wide arrows (the gaps between the trackers narrow so an iPad in portrait still fits one line), and the star
    on the upper line overlaps the gaps, not the line, so the panel keeps its height */
 @media (pointer: coarse), (max-width: 759px) {
-  .btn-icon.btn-sm.ch-cnt-btn { width: 28px; min-width: 28px; }
+  .btn-icon.ch-cnt-btn { width: 28px; }
+  .btn-icon.ch-cnt-btn .icon { width: 16px; height: 16px; }
   .ch-trk-line { column-gap: var(--space-2); }
   .ch-sec-trackers .ch-insp-top .btn-icon.ch-insp { width: 32px; height: 32px; min-width: 0; min-height: 0; margin: -6px 0; }
   .ch-sec-trackers .ch-insp-top .btn-icon.ch-insp .icon { width: 24px; height: 24px; }
 }
-@media (max-width: 759px) { .ch-cnt-input { min-height: 40px; } } /* as tall as the phone's 40 px arrows */
+@media (max-width: 759px) { .ch-cnt-input { min-height: 40px; } } /* as tall as the phone's other buttons: 20 px arrows */
 
