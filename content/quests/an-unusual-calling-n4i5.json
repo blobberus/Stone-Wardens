@@ -20,13 +20,18 @@
       "id": "o3",
       "text": "Find civilization to recoup and gather bearings",
       "done": true
+    },
+    {
+      "id": "o4",
+      "text": "Go to [[quest:The Stone Temple]]",
+      "done": false
     }
   ],
   "description": "You and your companions have woken up in an unfamiliar place. Your memories are fragmented. Yet an untraceable pull compels you to discover more about your past and who you may be. ",
   "rewards": "Unlocks the next Main Quest.",
   "image": null,
   "created": "2026-10-26T01:19:03.708Z",
-  "updated": "2026-12-10T17:27:31.250Z",
+  "updated": "2026-12-10T17:27:51.349Z",
   "createdBy": "Blobberus",
   "order": null
 }
