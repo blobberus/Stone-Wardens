@@ -75,13 +75,15 @@ function card({ char, sheet }) {
   let due = 0;
   try { due = levelsDue(char); } catch { due = 0; }
   const dirty = store.isDirty(pathOf(char.id));
+  const dead = char.deceased; // the DM's More → Declare deceased… on the sheet: grayed, struck, a skull (it still opens)
   // Compact card (six fit on a laptop screen): who | HP on one line | AC · Init · Speed · Passive | the six abilities
   // with modifier and score, as on the sheet
-  return h('a', { class: 'card ch-card', href: href(VIEW, char.id), 'aria-label': `${char.name || 'Unnamed'}, ${line}` },
+  return h('a', { class: ['card', 'ch-card', dead && 'is-deceased'], href: href(VIEW, char.id), 'aria-label': `${char.name || 'Unnamed'}${dead ? ' (deceased)' : ''}, ${line}` },
     h('div', { class: 'ch-card-top' },
       portrait(char, { size: 'sm' }),
       h('div', { class: 'ch-card-id' },
-        h('h3', { class: 'card-title ch-card-name', title: char.name || null }, char.name || 'Unnamed'),
+        h('h3', { class: 'card-title ch-card-name', title: char.name || null },
+          dead ? [h('span', { class: 'ch-card-name-text' }, char.name || 'Unnamed'), deadMark(char)] : char.name || 'Unnamed'),
         h('p', { class: 'ch-card-line' }, line),
         h('p', { class: 'ch-card-sub' }, [char.player ? `Played by ${char.player}` : 'No player', totalLevel(char) ? `Level ${sheet.totalLevel}` : null].filter(Boolean).join(' · ')))),
     h('div', { class: 'ch-card-hp ui' },
@@ -102,6 +104,13 @@ function card({ char, sheet }) {
       pending ? h('span', { class: 'badge badge-warn', title: `Still to choose: ${openNames}` }, `${pending} choice${pending === 1 ? '' : 's'} open`) : null,
       char.conditions.length ? h('span', { class: 'badge badge-danger' }, char.conditions.map((c) => entryName('condition', c)).join(', ')) : null,
       dirty ? h('span', { class: 'badge', title: 'Edited on this device; press Save to share' }, 'Unsaved') : null) : null);
+}
+
+/** The skull beside a deceased character's name; its tooltip says when the DM declared it. */
+function deadMark(char) {
+  const on = char.deceasedOn ? new Date(char.deceasedOn) : null;
+  const when = on && !Number.isNaN(on.getTime()) ? ` on ${on.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+  return h('span', { class: 'ch-card-dead', title: `Deceased (declared${when})` }, icon('sym-skull'), h('span', { class: 'sr-only' }, ' (deceased)'));
 }
 
 function stat(label, value) {

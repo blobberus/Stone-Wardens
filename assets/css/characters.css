@@ -137,6 +137,20 @@
 }
 .ch-card-foot { --row-gap: 6px; }
 .ch-card-foot .badge { height: 20px; }
+/* Deceased (the DM's More → Declare deceased… on the sheet; roster.js lists them last): the box sunk and grayed, the
+   name struck through beside a skull. Only the contents are grayscaled, so the focus ring keeps its color; the text
+   stays a token pair (ink-muted on bg-sunk, 5:1+ in both themes). */
+.ch-card.is-deceased { background: var(--bg-sunk); border-style: dashed; border-color: var(--border-strong); }
+.ch-card.is-deceased > * { filter: grayscale(1); }
+@media (hover: hover) { a.ch-card.is-deceased:hover { background: var(--surface-2); } }
+.ch-card.is-deceased .ch-card-name { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+.ch-card-name-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0;
+  text-decoration: line-through; text-decoration-thickness: 2px;
+}
+.ch-card-dead { flex: none; display: inline-flex; color: var(--ink); } /* full ink: the skull is the mark that reads first */
+.ch-card-dead .icon { width: 18px; height: 18px; }
+.ch-card.is-deceased .ch-card-line, .ch-card.is-deceased .ch-card-ab-mod, .ch-card.is-deceased .ch-card-stat dd { color: var(--ink-muted); }
 .ch-empty { margin-top: var(--space-4); }
 
 /* ---------- sheet: header and nav ------------------------------------------- */
