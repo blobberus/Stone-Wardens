@@ -33,6 +33,8 @@ Only player decisions are stored; everything derivable is computed by `derive()`
                  // ^ current: null = full; may go below 0 (−7 of 30: damage keeps counting, healing adds to it, the
                  //   maximum stays; 0 or below = down, death saves; bars stop at 0 %). engine-hp.js, tools/test_engine.mjs
   "resourcesUsed": { "rage": 1 }, "conditions": [], "exhaustion": 0, "heroicInspiration": false, "xp": 0,
+                 // ^ hitDiceUsed per die size; the sheet shows (and edits) the count LEFT, total − used, 0…total
+  "inspirationPoints": 0,   // the table's inspiration points, a whole number ≥ 0 (under the Heroic Inspiration star)
   "xpLog": [ { "at": "ISO", "delta": 450, "total": 450, "note": "Goblin ambush" } ],   // optional; see "XP & levels" below
   "levelOrder": ["fighter", "wizard"],                                                // optional; class of each level gained
   "abilities": [ { "ref": "ability/second-wind-plus" }, { "name": "Stoneborn Grit", "description": "…", "uses": 1,
