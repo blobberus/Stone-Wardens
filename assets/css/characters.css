@@ -442,12 +442,15 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
 /* One line: Hit dice · Inspiration · Exhaustion · Conditions (wraps only when stacked / on phones) */
 .ch-trk-line { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: var(--space-2) var(--space-3); }
 @container ch-abilrow (max-width: 999px) { .ch-trk-line { flex-wrap: wrap; } }
-/* Under the scores with room for one line (600-999 px), and on phones where it wraps anyway: each label beside its
-   control, so a line is one control tall (between those, labels over the controls keep it to one line) */
-@container ch-abilrow ((min-width: 600px) and (max-width: 999px)) or (max-width: 420px) {
-  .ch-trk-line { align-items: center; gap: var(--space-2) var(--space-4); }
-  .ch-trk-line > .ch-trk { flex-direction: row; align-items: center; gap: 8px; }
-  .ch-trk-line .ch-trk-ctl { min-height: 30px; }
+/* Under the scores with room for one line (600-999 px): every group keeps its upper line (label, die size, star) over
+   its controls, and the line hugs the panel's edges, so the panel stays 60 px tall as when the labels sat beside them */
+@container ch-abilrow (min-width: 600px) and (max-width: 999px) {
+  .ch-trk-line { gap: var(--space-2) var(--space-4); }
+  .ch-page[data-mode="sheet"] .ch-sec-trackers > .ch-sec-body { padding-block: 4px; }
+  .ch-abil-row .ch-sec-trackers :is(.ch-trk, .ch-trk-hd) { gap: 2px; }
+  .ch-abil-row .ch-sec-trackers .ch-trk-label { min-height: 18px; }
+  .ch-abil-row .ch-insp-top .btn-icon.ch-insp { width: 20px; height: 20px; margin: -1px 0; }
+  .ch-abil-row .ch-insp-top .btn-icon.ch-insp .icon { width: 18px; height: 18px; }
 }
 /* One line under the scores (600-999 px): no heading row, the labels say what the line is (the heading stays for
    screen readers); Hide ends the line. Phones keep the heading (Hide would cost the wrapping line its width). */
