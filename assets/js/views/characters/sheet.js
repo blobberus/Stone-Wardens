@@ -338,7 +338,7 @@ function moreItems(c) {
 async function setDeceased(dead) {
   const id = S.id;
   const name = S.char?.name || 'this character';
-  if (dead && !(await confirmDialog(`${name}'s name is crossed out on the Characters list, with a skull, and the card moves to the bottom. The sheet stays open to everyone; More → Restore to life undoes it.`,
+  if (dead && !(await confirmDialog('On the Characters list the name is crossed out beside a skull, the card grays and moves to the bottom. The sheet stays open to everyone; More → Restore to life undoes it.',
     { title: `Declare ${name} deceased?`, okLabel: 'Declare deceased', danger: true }))) return;
   if (S.id !== id || !S.char || !isDm()) return; // another sheet opened, or DM mode locked, meanwhile
   mutate((x) => { x.deceased = dead; x.deceasedOn = dead ? new Date().toISOString() : null; });
