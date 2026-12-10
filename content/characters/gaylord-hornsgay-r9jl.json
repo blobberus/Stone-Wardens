@@ -233,7 +233,7 @@
     "lay-on-hands": 5
   },
   "conditions": [],
-  "exhaustion": 2,
+  "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 530,
   "inspirationPoints": 0,
@@ -299,7 +299,7 @@
   },
   "createdBy": "Blobberus",
   "created": "2026-11-06T02:29:18.748Z",
-  "updated": "2026-12-10T09:24:42.129Z",
+  "updated": "2026-12-10T09:24:57.821Z",
   "levelOrder": [
     "paladin",
     "paladin"
