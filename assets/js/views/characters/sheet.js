@@ -528,12 +528,15 @@ function trackers(c, s) {
           min: 0, max: hd.total, total: hd.total, fk: `hd${hd.die}`, label: `d${hd.die} Hit Dice left`,
         })))))
       : group('Hit dice', { 'data-stat': 'hit-dice' }, h('span', { class: 'faint ui text-sm' }, '—')),
-    group('Inspiration', { 'data-stat': 'inspiration' },
-      h('button', {
-        class: ['btn-icon', 'ch-insp', c.heroicInspiration && 'is-active'], type: 'button', 'aria-pressed': String(!!c.heroicInspiration), 'data-fk': 'insp',
-        title: c.heroicInspiration ? 'Heroic Inspiration: you have it (click to spend)' : 'Heroic Inspiration: none (click to gain)', 'aria-label': 'Heroic Inspiration',
-        onclick: () => mutate((x) => { x.heroicInspiration = !x.heroicInspiration; }),
-      }, icon('star'))),
+    // Inspiration: the Heroic Inspiration star (have it or not) on the upper line, the table's inspiration points under it
+    h('div', { class: 'ch-trk ch-trk-insp', 'data-stat': 'inspiration' },
+      h('span', { class: 'ch-trk-label ch-insp-top' }, 'Inspiration',
+        h('button', {
+          class: ['btn-icon', 'ch-insp', c.heroicInspiration && 'is-active'], type: 'button', 'aria-pressed': String(!!c.heroicInspiration), 'data-fk': 'insp',
+          title: c.heroicInspiration ? 'Heroic Inspiration: you have it (click to spend)' : 'Heroic Inspiration: none (click to gain)', 'aria-label': 'Heroic Inspiration',
+          onclick: () => mutate((x) => { x.heroicInspiration = !x.heroicInspiration; }),
+        }, icon('star'))),
+      h('div', { class: 'ch-trk-ctl', title: 'Inspiration points' }, counter(c.inspirationPoints, (v) => mutate((x) => { x.inspirationPoints = v; }), { min: 0, fk: 'insp-pts', label: 'inspiration points' }))),
     group('Exhaustion', { 'data-stat': 'exhaustion', title: exText },
       pips({ max: 6, used: ex, kind: 'mark', label: 'Exhaustion level', fk: 'exh', onChange: (u) => mutate((x) => { x.exhaustion = u; }) }),
       h('span', { class: ['num', 'ch-trk-n', ex && 'danger-text'] }, String(ex))),
