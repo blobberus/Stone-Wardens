@@ -28,7 +28,9 @@ function sorted(list) {
     level: (a, b) => b.sheet.totalLevel - a.sheet.totalLevel || by.name(a, b),
     updated: (a, b) => String(b.char.updated || '').localeCompare(String(a.char.updated || '')),
   };
-  return [...list].sort(by[state.sort] || by.name);
+  const order = by[state.sort] || by.name;
+  // the deceased go to the bottom under every order (still sorted among themselves), so the living party leads
+  return [...list].sort((a, b) => (a.char.deceased ? 1 : 0) - (b.char.deceased ? 1 : 0) || order(a, b));
 }
 
 export function renderRoster(root) {
