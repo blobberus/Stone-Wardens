@@ -352,7 +352,7 @@ tools/build_srd.py    converts 5e-bits/5e-database src/2024/en -> srd/
   when narrower, where 600-999 px drops the heading row and tightens the padding so the line stays 60 px; "Hide" in its
   head, while hidden a "Show trackers" chip and chips for active conditions, exhaustion, the star and inspiration points
   in the HP widget). Hit dice: per die size an upper line ("Hit dice d10", then "d6") over the count LEFT (widgets.js
-  `counter`: down arrow | typed number | up arrow, "/ total" outside, 0…total; stored as `hitDiceUsed`). Inspiration:
+  `counter`: up-over-down arrows left of a typed number, "/ total" outside, 0…total; stored as `hitDiceUsed`). Inspiration:
   "Inspiration" + the Heroic Inspiration star (toggle) on the upper line, `inspirationPoints` in a counter under it.
   Keep the panel's height when changing it (desktop 139-203 px = the abilities panel, one-line 60, iPad portrait 118) -> narrow column skills, senses, proficiencies (foldable) | wide column actions window (tabs
   Attacks / Spells / Bonus actions),
