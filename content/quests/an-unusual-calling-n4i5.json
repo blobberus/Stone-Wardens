@@ -4,13 +4,11 @@
   "type": "main",
   "status": "active",
   "parent": null,
-  "characters": [],
+  "characters": [
+    "note:Peither Thimble",
+    "note:Harbin Wester"
+  ],
   "objectives": [
-    {
-      "id": "o1",
-      "text": "Find out who you are",
-      "done": false
-    },
     {
       "id": "o2",
       "text": "Find if there are fellow awakened souls",
@@ -25,13 +23,18 @@
       "id": "o4",
       "text": "Go to [[quest:The Stone Temple]]",
       "done": false
+    },
+    {
+      "id": "o1",
+      "text": "Find out who you are",
+      "done": false
     }
   ],
   "description": "You and your companions have woken up in an unfamiliar place. Your memories are fragmented. Yet an untraceable pull compels you to discover more about your past and who you may be. ",
   "rewards": "Unlocks the next Main Quest.",
   "image": null,
   "created": "2026-10-26T01:19:03.708Z",
-  "updated": "2026-12-10T17:27:51.349Z",
+  "updated": "2026-12-10T17:28:08.637Z",
   "createdBy": "Blobberus",
   "order": null
 }
