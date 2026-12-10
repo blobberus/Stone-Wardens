@@ -85,7 +85,8 @@ function card({ char, sheet }) {
       portrait(char, { size: 'sm' }),
       h('div', { class: 'ch-card-id' },
         h('h3', { class: 'card-title ch-card-name', title: char.name || null },
-          dead ? [h('span', { class: 'ch-card-name-text' }, char.name || 'Unnamed'), deadMark(char)] : char.name || 'Unnamed'),
+          // the skull leads, so a name wrapped or clamped to two lines can't push it away from the name or out of sight
+          dead ? [deadMark(char), h('span', { class: 'ch-card-name-text' }, char.name || 'Unnamed')] : char.name || 'Unnamed'),
         h('p', { class: 'ch-card-line' }, line),
         h('p', { class: 'ch-card-sub' }, [char.player ? `Played by ${char.player}` : 'No player', totalLevel(char) ? `Level ${sheet.totalLevel}` : null].filter(Boolean).join(' · ')))),
     h('div', { class: 'ch-card-hp ui' },
@@ -112,7 +113,7 @@ function card({ char, sheet }) {
 function deadMark(char) {
   const on = char.deceasedOn ? new Date(char.deceasedOn) : null;
   const when = on && !Number.isNaN(on.getTime()) ? ` on ${on.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
-  return h('span', { class: 'ch-card-dead', title: `Deceased (declared${when})` }, icon('sym-skull'), h('span', { class: 'sr-only' }, ' (deceased)'));
+  return h('span', { class: 'ch-card-dead', title: `Deceased (declared${when})` }, icon('sym-skull'), h('span', { class: 'sr-only' }, 'Deceased: '));
 }
 
 function stat(label, value) {
