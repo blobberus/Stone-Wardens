@@ -41,6 +41,9 @@ import { openPrintMenu } from './print.js';
 import { companionBody } from './companion.js';
 import { visionOf, NORMAL_SIGHT, NORMAL_SIGHT_NOTE, plain } from './print-model.js';
 import { moreMenu } from './widgets.js';
+// The DM's More → Declare deceased… (the roster strikes the name and lists the character last)
+import { isDm } from '../../core/dm.js';
+import { saveSoon } from '../../core/saving.js';
 
 const S = {
   root: null, id: null, char: null, sheet: null, stale: false, notesEditing: false, openFeatures: new Set(),
@@ -322,7 +325,25 @@ function moreItems(c) {
     companionOn()
       ? { label: 'Full sheet', hint: 'Back to the whole character sheet', icon: 'companion', fk: 'more-companion', onSelect: () => setCompanion(false) }
       : { label: 'Paper Companion', hint: COMPANION_HINT, icon: 'companion', fk: 'more-companion', onSelect: () => setCompanion(true) },
+    // The DM's call alone (checked as the menu opens, so locking DM mode hides it at once). Everyone sees the result on
+    // the Characters list; the sheet itself stays as usable as ever.
+    isDm() ? (c.deceased
+      ? { label: 'Restore to life', hint: 'Undo Declare deceased: back among the living on the Characters list', icon: 'heart', fk: 'more-alive', onSelect: () => setDeceased(false) }
+      : { label: 'Declare deceased…', hint: 'Cross out their name on the Characters list and move them to the bottom; asks first', icon: 'sym-skull', fk: 'more-dead', onSelect: () => setDeceased(true) })
+      : null,
   ];
+}
+
+/** DM: mark the character dead (asks first) or take it back. Shared at once (saveSoon) so the party's lists follow. */
+async function setDeceased(dead) {
+  const id = S.id;
+  const name = S.char?.name || 'this character';
+  if (dead && !(await confirmDialog(`${name}'s name is crossed out on the Characters list, with a skull, and the card moves to the bottom. The sheet stays open to everyone; More → Restore to life undoes it.`,
+    { title: `Declare ${name} deceased?`, okLabel: 'Declare deceased', danger: true }))) return;
+  if (S.id !== id || !S.char || !isDm()) return; // another sheet opened, or DM mode locked, meanwhile
+  mutate((x) => { x.deceased = dead; x.deceasedOn = dead ? new Date().toISOString() : null; });
+  toast(dead ? `${name} is marked deceased.` : `${name} is back among the living.`, { type: dead ? 'info' : 'success' });
+  saveSoon(dead ? `declare “${name}” deceased` : `restore “${name}” to life`);
 }
 
 // Sticky section bar; once it sticks (the header, name included, has scrolled away), "Name ♥ HP AC · Player" fills its
