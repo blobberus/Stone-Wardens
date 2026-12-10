@@ -234,6 +234,7 @@
   "exhaustion": 0,
   "heroicInspiration": false,
   "xp": 80,
+  "inspirationPoints": 0,
   "abilities": [],
   "favorites": {
     "items": [],
@@ -294,9 +295,11 @@
     "backstory": "",
     "notes": "-4"
   },
+  "deceased": true,
+  "deceasedOn": "2026-12-10T17:23:12.579Z",
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-06T22:09:42.264Z",
+  "updated": "2026-12-10T17:23:12.580Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
