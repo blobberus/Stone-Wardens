@@ -519,13 +519,15 @@ function trackers(c, s) {
   const group = (label, attrs, ...ctl) => h('div', { class: 'ch-trk', ...attrs }, h('span', { class: 'ch-trk-label' }, label), h('div', { class: 'ch-trk-ctl' }, ctl));
   return section('trackers', 'Hit dice & conditions', { iconName: 'layers', className: 'ch-sec-trackers', attrs: { 'data-fold': FOLD_KEYS.trackers, hidden: !open }, actions: companionOn() ? [] : [trackersToggle()] },
   h('div', { class: 'ch-trk-line' },
-    group('Hit dice', { 'data-stat': 'hit-dice' },
-      // how many Hit Dice are left to heal with (0…total): typed, or stepped by one with the arrows
-      s.hitDice.length ? s.hitDice.map((hd) => h('span', { class: 'ch-trk-hd', title: `${hd.total - hd.used} of ${hd.total} d${hd.die} Hit Dice left` },
-        h('span', { class: 'num ch-die' }, `d${hd.die}`),
-        counter(hd.total - hd.used, (left) => mutate((x) => { x.hitDiceUsed[hd.die] = hd.total - left; }), {
+    // Hit dice: each die size on the upper line ("Hit dice d10", then "d6" for a second class) with the number left to
+    // heal with under it (0…total): typed, or stepped by one with the arrows
+    s.hitDice.length
+      ? h('div', { class: 'ch-trk ch-trk-hds', 'data-stat': 'hit-dice' }, s.hitDice.map((hd, i) => h('div', { class: 'ch-trk-hd', title: `${hd.total - hd.used} of ${hd.total} d${hd.die} Hit Dice left` },
+        h('span', { class: 'ch-trk-label' }, i ? null : 'Hit dice ', h('span', { class: 'num ch-die' }, `d${hd.die}`)),
+        h('div', { class: 'ch-trk-ctl' }, counter(hd.total - hd.used, (left) => mutate((x) => { x.hitDiceUsed[hd.die] = hd.total - left; }), {
           min: 0, max: hd.total, total: hd.total, fk: `hd${hd.die}`, label: `d${hd.die} Hit Dice left`,
-        }))) : h('span', { class: 'faint ui text-sm' }, '—')),
+        })))))
+      : group('Hit dice', { 'data-stat': 'hit-dice' }, h('span', { class: 'faint ui text-sm' }, '—')),
     group('Inspiration', { 'data-stat': 'inspiration' },
       h('button', {
         class: ['btn-icon', 'ch-insp', c.heroicInspiration && 'is-active'], type: 'button', 'aria-pressed': String(!!c.heroicInspiration), 'data-fk': 'insp',

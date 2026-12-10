@@ -447,8 +447,10 @@ button.ch-stat { cursor: pointer; transition: border-color var(--dur) var(--ease
 .ch-trk-label { font: 500 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); white-space: nowrap; }
 .ch-trk-ctl { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 6px; min-height: 34px; }
 .ch-trk-conds .ch-trk-ctl { flex-wrap: wrap; max-width: 300px; }
-.ch-trk-hd { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.ch-trk-hd + .ch-trk-hd { margin-left: var(--space-2); }
+/* Hit dice: a column per die size, "Hit dice d10" over the count left (sheet.js trackers) */
+.ch-trk.ch-trk-hds { flex-direction: row; align-items: flex-start; gap: var(--space-3); }
+.ch-trk-hd { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+.ch-trk-label .ch-die { min-width: 0; font-size: var(--text-xs); color: var(--ink); }
 .ch-trk-n { font: 600 var(--text-xs) / 1 var(--font-ui); color: var(--ink-muted); white-space: nowrap; }
 .ch-sec-trackers .ch-pips { gap: 3px; flex-wrap: nowrap; }
 .ch-sec-trackers .ch-pip { width: 14px; height: 14px; }
