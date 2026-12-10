@@ -868,14 +868,6 @@ details.ch-feat[open] > summary::before { transform: none; }
 .ch-coin { display: flex; flex-direction: column; gap: 4px; }
 .ch-coin-id { font: 700 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-muted); text-align: center; }
 .ch-coin .input { text-align: center; }
-/* Currency | Inspiration on one row: the coins keep their size and Inspiration takes the room to their right (same
-   height); where the column is too narrow for both, Inspiration wraps under Currency (sheet.js purse) */
-.ch-purse { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-3); }
-.ch-purse > .ch-sec { min-width: 0; }
-.ch-purse > [data-sec="currency"] { flex: 9 1 22rem; max-width: calc(34rem + 2 * var(--space-3) + 2px); }
-.ch-purse > [data-sec="inspiration"] { flex: 1 1 10.5rem; }
-.ch-insp-pts { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.ch-insp-pts .ch-step-input { width: 3.5em; }
 
 /* Details & bio */
 .ch-details-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }

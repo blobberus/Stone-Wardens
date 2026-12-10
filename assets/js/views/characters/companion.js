@@ -1,6 +1,6 @@
 // Paper Companion (sheet.js shows it instead of the sheet body while the device setting chCompanion is on): the sheet for
 // the table, beside a printed "Major points" sheet (print.js). Only what changes in play, on one screen, under the usual
-// header (hit points with their controls open, death saves, AC…): conditions & hit dice, coins | inspiration points and
+// header (hit points with their controls open, death saves, AC…): conditions & hit dice (with inspiration), coins and
 // features & traits (search by name; All by source | Smart by what they do; each opens to its rules text) | spell slots
 // (each level opens to its spells and prepared ticks) and feature uses (each opens to its rules text) | the inventory
 // (each item opens to its stats, attunement, notes and actions). Rows stay open while the sheet repaints (api.isOpen/setOpen).
@@ -22,7 +22,7 @@ const NAMES = {
 
 export function companionBody(c, s, api) {
   const cols = [
-    [api.trackers(c, s), api.purse(c)],
+    [api.trackers(c, s), api.currency(c)],
     [slotsCard(c, s, api), usesCard(c, s, api)].filter(Boolean),
     [inventoryCard(c, s, api)],
   ];
