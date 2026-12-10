@@ -225,7 +225,7 @@
   "hitDiceUsed": {},
   "deathSaves": {
     "success": 0,
-    "fail": 0
+    "fail": 3
   },
   "resourcesUsed": {
     "bardic-inspiration": 1
@@ -299,7 +299,7 @@
   "deceasedOn": "2026-12-10T17:23:12.579Z",
   "createdBy": "Mark",
   "created": "2026-11-07T23:42:05.453Z",
-  "updated": "2026-12-10T17:23:12.580Z",
+  "updated": "2026-12-10T17:23:27.906Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:37.470Z",
