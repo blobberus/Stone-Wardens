@@ -150,7 +150,7 @@
   "hitDiceUsed": {},
   "deathSaves": {
     "success": 0,
-    "fail": 1
+    "fail": 0
   },
   "resourcesUsed": {
     "second-wind": 2
@@ -223,9 +223,11 @@
     "backstory": "",
     "notes": "Inspiration point!!! "
   },
+  "deceased": false,
+  "deceasedOn": null,
   "createdBy": "Rohan",
   "created": "2026-11-06T02:48:16.859Z",
-  "updated": "2026-12-10T09:20:48.512Z",
+  "updated": "2026-12-11T00:58:26.437Z",
   "xpLog": [
     {
       "at": "2026-11-13T04:26:26.054Z",
